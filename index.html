@@ -53,6 +53,7 @@ main{max-width:1540px;margin:auto;padding:26px clamp(14px,3vw,44px) 60px}.view{d
   <nav aria-label="Hoofdnavigatie">
     <button class="btn btn-light" data-view="roadmap">Roadmap</button>
     <button class="btn btn-primary" data-view="wishes">Backlog</button>
+    <a class="btn btn-light" id="libraWishesLink" href="libra-wensen.html" hidden>Libra-wensen</a>
     <button class="btn btn-secondary" data-view="edit" hidden>Roadmap aanpassen</button>
     <button class="btn btn-light" data-view="admin" hidden>Gebruikers</button>
     <button class="btn btn-ghost" id="signOutBtn" type="button">Uitloggen</button>
@@ -98,13 +99,12 @@ main{max-width:1540px;margin:auto;padding:26px clamp(14px,3vw,44px) 60px}.view{d
     <h2>Nieuwe module toevoegen</h2>
     <form id="moduleForm"><div class="form-grid">
       <div class="field"><label for="newModule">Naam module</label><input id="newModule" required maxlength="140" placeholder="Naam van de module"></div>
-      <div class="field"><label for="newTarget">Doelgroep</label><input id="newTarget" maxlength="100" placeholder="Bijv. volwassenen met NAH"></div>
       <div class="field"><label for="newDeveloper">Ontwikkeld door</label><select id="newDeveloper"><option value="" selected></option><option value="Libra">Libra</option><option value="Heliomare">Heliomare</option><option value="De Hoogstraat">De Hoogstraat</option><option value="UMCG">UMCG</option><option value="Minddistrict">Minddistrict</option><option value="THRA">THRA</option></select></div>
       <div class="field"><label for="newYear">Jaar</label><select id="newYear"><option>2026</option><option>2027</option><option>2028</option></select></div>
       <div class="field"><label for="newQuarter">Kwartaal</label><select id="newQuarter"><option>Q1</option><option>Q2</option><option>Q3</option><option>Q4</option></select></div>
     </div><div class="actions"><button class="btn btn-primary" type="submit">Module toevoegen</button></div></form>
     <div class="separator"></div><h2>Bestaande planning bewerken</h2>
-    <div class="table-wrap"><table class="edit-table"><thead><tr><th>Module</th><th>Doelgroep</th><th>Ontwikkeld door</th><th>Jaar</th><th>Kwartaal</th><th>Actie</th></tr></thead><tbody id="editRows"></tbody></table></div>
+    <div class="table-wrap"><table class="edit-table"><thead><tr><th>Module</th><th>Ontwikkeld door</th><th>Jaar</th><th>Kwartaal</th><th>Actie</th></tr></thead><tbody id="editRows"></tbody></table></div>
     <div class="actions no-print"><button class="btn btn-secondary" id="exportBtn" type="button">Gegevens exporteren</button><button class="btn btn-ghost" id="refreshBtn" type="button">Vernieuwen uit Supabase</button></div>
   </div>
 </section>
@@ -113,14 +113,8 @@ main{max-width:1540px;margin:auto;padding:26px clamp(14px,3vw,44px) 60px}.view{d
   <div class="panel">
     <h2>Gebruiker uitnodigen</h2>
     <form id="inviteUserForm"><div class="form-grid"><div class="field"><label for="inviteEmail">E-mailadres</label><input id="inviteEmail" type="email" autocomplete="email" required></div></div><div class="actions"><button class="btn btn-primary" type="submit">Uitnodiging versturen</button><span id="inviteMessage" role="status" aria-live="polite"></span></div></form>
-    <div class="separator"></div>
-    <h2>Account aanmaken</h2>
-    <p class="hint">Maak direct een account aan met een e-mailadres (de inlognaam) en een wachtwoord. Geef deze gegevens zelf door aan de gebruiker.</p>
-    <form id="createUserForm"><div class="form-grid"><div class="field"><label for="createEmail">E-mailadres (inlognaam)</label><input id="createEmail" type="email" autocomplete="off" required></div><div class="field"><label for="createPassword">Wachtwoord (minimaal 12 tekens)</label><input id="createPassword" type="password" autocomplete="new-password" minlength="12" required></div><div class="field"><label for="createRole">Rol</label><select id="createRole"><option value="user" selected>Gebruiker</option><option value="admin">Beheerder</option></select></div></div><div class="actions"><button class="btn btn-primary" type="submit">Account aanmaken</button><label><input type="checkbox" id="showCreatePassword"> Toon wachtwoord</label><span id="createUserMessage" role="status" aria-live="polite"></span></div></form>
-    <div class="separator"></div><div class="actions"><h2>Toegangsrechten (roadmap_profiles)</h2><span class="count" id="profileCount"></span><button class="btn btn-ghost" id="refreshUsersBtn" type="button">Vernieuwen</button></div>
-    <p class="hint">Rechtstreeks uit de Supabase-tabel <code>roadmap_profiles</code>. Kies een andere rol om die direct in Supabase op te slaan. Je eigen rol kun je niet wijzigen.</p>
-    <p class="auth-message" id="profileMessage" role="status" aria-live="polite"></p>
-    <div class="table-wrap admin-users"><table><thead><tr><th>E-mailadres</th><th>Rol</th><th>Gebruikers-ID</th><th>Aangemaakt</th><th>Actie</th></tr></thead><tbody id="profileRows"></tbody></table></div>
+    <div class="separator"></div><div class="actions"><h2>Accounts</h2><button class="btn btn-ghost" id="refreshUsersBtn" type="button">Vernieuwen</button></div>
+    <div class="table-wrap admin-users"><table><thead><tr><th>E-mailadres</th><th>Rol</th><th>Aangemaakt</th></tr></thead><tbody id="userRows"></tbody></table></div>
   </div>
 </section>
 </main>
@@ -143,11 +137,8 @@ main{max-width:1540px;margin:auto;padding:26px clamp(14px,3vw,44px) 60px}.view{d
     <h2 id="editScheduleTitle">Planning aanpassen</h2>
     <p id="editScheduleModule"></p>
     <form id="editScheduleForm">
-      <div class="field"><label for="editScheduleTarget">Doelgroep</label><input id="editScheduleTarget" maxlength="100" placeholder="Bijv. volwassenen met NAH"></div>
-      <div id="editSchedulePlanningFields">
-        <div class="field"><label for="editScheduleYear">Jaar</label><select id="editScheduleYear"><option value="">Nog te plannen</option><option value="2026">2026</option><option value="2027">2027</option><option value="2028">2028</option></select></div>
-        <div class="field"><label for="editScheduleQuarter">Kwartaal</label><select id="editScheduleQuarter"><option value="">Nog te plannen</option><option value="Q1">Q1</option><option value="Q2">Q2</option><option value="Q3">Q3</option><option value="Q4">Q4</option></select></div>
-      </div>
+      <div class="field"><label for="editScheduleYear">Jaar</label><select id="editScheduleYear"><option value="">Nog te plannen</option><option value="2026">2026</option><option value="2027">2027</option><option value="2028">2028</option></select></div>
+      <div class="field"><label for="editScheduleQuarter">Kwartaal</label><select id="editScheduleQuarter"><option value="">Nog te plannen</option><option value="Q1">Q1</option><option value="Q2">Q2</option><option value="Q3">Q3</option><option value="Q4">Q4</option></select></div>
       <div class="modal-actions"><button class="btn btn-ghost" id="returnModuleToWish" type="button">Terug naar wensen</button><button class="btn btn-ghost" id="cancelEditSchedule" type="button">Annuleren</button><button class="btn btn-primary" type="submit">Opslaan</button></div>
     </form>
   </div>
@@ -171,16 +162,7 @@ main{max-width:1540px;margin:auto;padding:26px clamp(14px,3vw,44px) 60px}.view{d
 
 const SUPABASE_URL = 'https://hwurwmqnqdbknvtfnnub.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_0qP8iv4EU2uHwwgRkHN0lw_lBY-YHpw';
-const authQueryParams = new URLSearchParams(location.search);
-const authHashParams = new URLSearchParams(location.hash.replace(/^#/, ''));
-const authCallbackType = authQueryParams.get('type') || authHashParams.get('type') || '';
-const authTokenHash = authQueryParams.get('token_hash') || '';
-const authCallbackHasError = authQueryParams.has('error_description') || authHashParams.has('error_description');
-let authCallbackPending = ['code', 'token_hash', 'access_token'].some(key => authQueryParams.has(key) || authHashParams.has(key))
-  || authCallbackHasError
-  || ['invite', 'recovery'].includes(authCallbackType)
-  || authQueryParams.get('invite') === '1';
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
 const SP_MODULES_LIST_TITLE = 'thra_roadmap';
 const SP_WISHES_LIST_TITLE = 'thra_wensen';
 
@@ -192,10 +174,8 @@ let selectedDevelopers = new Set();
 let state = {modules:[], wishes:[]};
 let usingSharePoint = false;
 let currentUserRole = 'user';
+let currentUserAccessTags = [];
 let activeUserId = null;
-let passwordSetupMode = null;
-let sessionTransitionUserId = null;
-let sessionTransitionPromise = null;
 
 function getTodayDmy(){const d=new Date();return `${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`;}
 function parseQuarter(value){const q=String(value||'').toUpperCase().trim();return /^Q[1-4]$/.test(q)?q:null;}
@@ -210,7 +190,7 @@ function listUrl(table) {
 }
 
 async function spFetch(url, options = {}) {
-  const { data: { session } } = await supabaseClient.auth.getSession();
+  const { data: { session } } = await supabase.auth.getSession();
   if (!session) throw new Error('Log eerst in om roadmapgegevens te gebruiken.');
   const response = await fetch(url, {
     cache: 'no-store',
@@ -339,10 +319,8 @@ function renderRoadmap() {
 }
 
 function renderRoadmapCard(module) {
-  const target = module.target.trim() || 'Niet ingevuld';
-  const developer = module.developer || 'Niet ingevuld';
-  const details = `Doelgroep: ${target}; Ontwikkeld door: ${developer}`;
-  return `<article class="card roadmap-card" role="button" tabindex="0" data-module-id="${esc(module.id)}" aria-label="Module ${esc(module.name)} aanpassen. ${esc(details)}" title="Doelgroep: ${esc(target)}&#10;Ontwikkeld door: ${esc(developer)}" style="border-left-color:${developerColours[module.developer] || '#647789'}"><div class="card-title">${esc(module.name)}</div></article>`;
+  const adminAttributes = currentUserRole === 'admin' ? `class="card roadmap-card" role="button" tabindex="0" data-module-id="${esc(module.id)}" aria-label="Planning van ${esc(module.name)} aanpassen"` : 'class="card"';
+  return `<article ${adminAttributes} style="border-left-color:${developerColours[module.developer] || '#647789'}"><div class="card-title">${esc(module.name)}</div><div class="card-owner">Ontwikkeld door: ${esc(module.developer || 'Niet ingevuld')}</div></article>`;
 }
 
 function renderWishes() {
@@ -379,7 +357,7 @@ async function updateWishPriority(id, developer, checked) {
 
 function renderEdit() {
   const modules = [...state.modules].sort((a, b) => a.year - b.year || a.quarter.localeCompare(b.quarter) || a.name.localeCompare(b.name, 'nl'));
-  document.getElementById('editRows').innerHTML = modules.map(module => `<tr><td><input aria-label="Modulenaam" value="${esc(module.name)}" data-id="${esc(module.id)}" data-key="name"></td><td><input aria-label="Doelgroep" maxlength="100" value="${esc(module.target)}" data-id="${esc(module.id)}" data-key="target"></td><td><select aria-label="Ontwikkeld door" data-id="${esc(module.id)}" data-key="developer">${developerOptions.map(developer => `<option value="${esc(developer)}" ${module.developer === developer ? 'selected' : ''}>${esc(developer)}</option>`).join('')}</select></td><td><select aria-label="Jaar" data-id="${esc(module.id)}" data-key="year">${[2026, 2027, 2028].map(year => `<option value="${year}" ${module.year === year ? 'selected' : ''}>${year}</option>`).join('')}</select></td><td><select aria-label="Kwartaal" data-id="${esc(module.id)}" data-key="quarter">${['Q1', 'Q2', 'Q3', 'Q4'].map(quarter => `<option value="${quarter}" ${module.quarter === quarter ? 'selected' : ''}>${quarter}</option>`).join('')}</select></td><td><button class="icon-btn" data-delete-module="${esc(module.id)}">Verwijderen</button></td></tr>`).join('');
+  document.getElementById('editRows').innerHTML = modules.map(module => `<tr><td><input aria-label="Modulenaam" value="${esc(module.name)}" data-id="${esc(module.id)}" data-key="name"></td><td><select aria-label="Ontwikkeld door" data-id="${esc(module.id)}" data-key="developer">${developerOptions.map(developer => `<option value="${esc(developer)}" ${module.developer === developer ? 'selected' : ''}>${esc(developer)}</option>`).join('')}</select></td><td><select aria-label="Jaar" data-id="${esc(module.id)}" data-key="year">${[2026, 2027, 2028].map(year => `<option value="${year}" ${module.year === year ? 'selected' : ''}>${year}</option>`).join('')}</select></td><td><select aria-label="Kwartaal" data-id="${esc(module.id)}" data-key="quarter">${['Q1', 'Q2', 'Q3', 'Q4'].map(quarter => `<option value="${quarter}" ${module.quarter === quarter ? 'selected' : ''}>${quarter}</option>`).join('')}</select></td><td><button class="icon-btn" data-delete-module="${esc(module.id)}">Verwijderen</button></td></tr>`).join('');
   document.querySelectorAll('#editRows [data-key]').forEach(input => input.addEventListener('change', () => void updateModule(input.dataset.id, input.dataset.key, input.value)));
   document.querySelectorAll('[data-delete-module]').forEach(button => button.addEventListener('click', () => void deleteModule(button.dataset.deleteModule)));
 }
@@ -396,7 +374,7 @@ function showView(name) {
   location.hash = name === 'roadmap' ? '' : name;
   if (name === 'wishes') renderWishes();
   if (name === 'edit') renderEdit();
-  if (name === 'admin') void loadProfiles();
+  if (name === 'admin') void loadAdminUsers();
 }
 
 async function updateModule(id, key, value) {
@@ -429,16 +407,11 @@ function openScheduleEditor(id) {
   if (!module) return;
   editingScheduleModuleId = id;
   document.getElementById('editScheduleModule').textContent = module.name;
-  document.getElementById('editScheduleTarget').value = module.target;
   document.getElementById('editScheduleYear').value = module.year ?? '';
   document.getElementById('editScheduleQuarter').value = module.quarter ?? '';
-  const canEditPlanning = currentUserRole === 'admin';
-  document.getElementById('editSchedulePlanningFields').hidden = !canEditPlanning;
-  document.getElementById('returnModuleToWish').hidden = !canEditPlanning;
-  document.getElementById('editScheduleTitle').textContent = canEditPlanning ? 'Planning aanpassen' : 'Doelgroep aanpassen';
   document.getElementById('editScheduleModal').classList.add('open');
   document.getElementById('editScheduleModal').setAttribute('aria-hidden', 'false');
-  document.getElementById('editScheduleTarget').focus();
+  document.getElementById('editScheduleYear').focus();
 }
 
 document.getElementById('closeEditSchedule').addEventListener('click', closeScheduleEditor);
@@ -455,20 +428,16 @@ document.getElementById('editScheduleForm').addEventListener('submit', async eve
   event.preventDefault();
   const module = state.modules.find(item => item.id === editingScheduleModuleId);
   if (!module) return closeScheduleEditor();
-  const canEditPlanning = currentUserRole === 'admin';
   const yearValue = document.getElementById('editScheduleYear').value;
   const quarterValue = document.getElementById('editScheduleQuarter').value;
-  if (canEditPlanning && Boolean(yearValue) !== Boolean(quarterValue)) {
+  if (Boolean(yearValue) !== Boolean(quarterValue)) {
     toast('Kies zowel een jaar als een kwartaal, of laat beide leeg om nog niet te plannen.');
     return;
   }
-  const previous = { target: module.target, year: module.year, quarter: module.quarter };
-  module.target = document.getElementById('editScheduleTarget').value.trim();
-  if (canEditPlanning) {
-    module.year = yearValue ? Number(yearValue) : null;
-    module.quarter = quarterValue || null;
-  }
-  const button = event.submitter || event.target.querySelector('button[type="submit"]');
+  const previous = { year: module.year, quarter: module.quarter };
+  module.year = yearValue ? Number(yearValue) : null;
+  module.quarter = quarterValue || null;
+  const button = event.submitter;
   button.disabled = true;
   renderAll();
   try {
@@ -479,7 +448,6 @@ document.getElementById('editScheduleForm').addEventListener('submit', async eve
   } catch (error) {
     Object.assign(module, previous);
     renderAll();
-    document.getElementById('editScheduleTarget').value = module.target;
     document.getElementById('editScheduleYear').value = module.year ?? '';
     document.getElementById('editScheduleQuarter').value = module.quarter ?? '';
     toast(`Planning niet opgeslagen: ${error instanceof Error ? error.message : 'onbekende fout'}`);
@@ -518,7 +486,7 @@ document.getElementById('returnWishForm').addEventListener('submit', async event
   if (!module) return closeReturnWishEditor();
   const centre = document.getElementById('returnWishCentre').value.trim();
   if (!centre) return toast('Vul eerst het centrum in.');
-  const button = event.submitter || event.target.querySelector('button[type="submit"]');
+  const button = event.submitter;
   button.disabled = true;
   let createdWishId = null;
   try {
@@ -611,7 +579,7 @@ document.getElementById('moveWishForm').addEventListener('submit', async event =
   }
   const year = yearValue ? Number(yearValue) : null;
   const quarter = quarterValue || null;
-  const button = event.submitter || event.target.querySelector('button[type="submit"]');
+  const button = event.submitter;
   button.disabled = true;
   try {
     await addItem(SP_MODULES_LIST_TITLE, modulePayload({ id: uid('m'), name: wish.module, year, quarter, developer, target: wish.target }));
@@ -628,10 +596,12 @@ document.getElementById('moveWishForm').addEventListener('submit', async event =
 
 document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => showView(button.dataset.view)));
 document.getElementById('roadmap').addEventListener('click', event => {
+  if (currentUserRole !== 'admin') return;
   const card = event.target.closest('[data-module-id]');
   if (card) openScheduleEditor(card.dataset.moduleId);
 });
 document.getElementById('roadmap').addEventListener('keydown', event => {
+  if (currentUserRole !== 'admin') return;
   if (!['Enter', ' '].includes(event.key)) return;
   const card = event.target.closest('[data-module-id]');
   if (!card) return;
@@ -640,9 +610,9 @@ document.getElementById('roadmap').addEventListener('keydown', event => {
 });
 document.getElementById('moduleForm').addEventListener('submit', async event => {
   event.preventDefault();
-  const module = { id: uid('m'), name: document.getElementById('newModule').value.trim(), year: Number(document.getElementById('newYear').value), quarter: document.getElementById('newQuarter').value, developer: document.getElementById('newDeveloper').value, target: document.getElementById('newTarget').value.trim() };
+  const module = { id: uid('m'), name: document.getElementById('newModule').value.trim(), year: Number(document.getElementById('newYear').value), quarter: document.getElementById('newQuarter').value, developer: document.getElementById('newDeveloper').value, target: '' };
   if (!module.developer) return toast('Kies eerst een ontwikkelaar.');
-  const button = event.submitter || event.target.querySelector('button[type="submit"]');
+  const button = event.submitter;
   button.disabled = true;
   try {
     await addItem(SP_MODULES_LIST_TITLE, modulePayload(module));
@@ -659,7 +629,7 @@ document.getElementById('moduleForm').addEventListener('submit', async event => 
 document.getElementById('wishForm').addEventListener('submit', async event => {
   event.preventDefault();
   const wish = { id: uid('w'), module: document.getElementById('wishModule').value.trim(), target: document.getElementById('wishTarget').value.trim(), centre: document.getElementById('wishCentre').value.trim(), date: getTodayDmy() };
-  const button = event.submitter || event.target.querySelector('button[type="submit"]');
+  const button = event.submitter;
   button.disabled = true;
   try {
     await addItem(SP_WISHES_LIST_TITLE, wishPayload(wish));
@@ -751,160 +721,61 @@ function setAuthMode(mode) {
   document.getElementById('passwordSetupForm').hidden = mode !== 'password';
 }
 
-const ALLOWED_ROLES = ['admin', 'user'];
-
-function cleanAuthUrl() {
-  history.replaceState(null, '', location.pathname);
-}
-
-async function denyAccess(message) {
-  activeUserId = null;
-  currentUserRole = 'user';
-  state = { modules: [], wishes: [] };
-  try { await supabaseClient.auth.signOut(); } catch (_) { /* sessie lokaal wissen is voldoende */ }
-  cleanAuthUrl();
-  setAuthMode('login');
-  document.getElementById('authMessage').textContent = message;
-}
-
-// Controleert in Supabase (tabel roadmap_profiles) of dit account mag inloggen.
-async function lookupAccess(session) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 10000);
-  try {
-    const params = new URLSearchParams({ select: 'role', user_id: `eq.${session.user.id}` });
-    const response = await fetch(`${SUPABASE_URL}/rest/v1/roadmap_profiles?${params}`, {
-      cache: 'no-store',
-      signal: controller.signal,
-      headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${session.access_token}`, Accept: 'application/json' }
-    });
-    if (!response.ok) {
-      const detail = await response.text().catch(() => '');
-      return { ok: false, reason: 'error', detail: `${response.status} ${detail.slice(0, 200)}` };
-    }
-    const rows = await response.json();
-    const profile = Array.isArray(rows) ? rows[0] : null;
-    if (!profile || !ALLOWED_ROLES.includes(profile.role)) return { ok: false, reason: 'no-access' };
-    return { ok: true, role: profile.role };
-  } catch (error) {
-    return { ok: false, reason: 'error', detail: error.name === 'AbortError' ? 'time-out bij het ophalen van je rechten' : error.message };
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-function showPasswordSetup(session, isInvitation) {
-  passwordSetupMode = isInvitation ? 'invite' : 'recovery';
-  authCallbackPending = false;
-  activeUserId = null;
-  document.getElementById('authMessage').textContent = '';
-  document.getElementById('passwordMessage').textContent = '';
-  setAuthMode('password');
-  document.getElementById('setupTitle').textContent = isInvitation ? 'Uitnodiging accepteren' : 'Wachtwoord instellen';
-  document.getElementById('setupDescription').textContent = isInvitation
-    ? 'Activeer je account door je naam en wachtwoord (minimaal 12 tekens) in te stellen.'
-    : 'Kies een nieuw wachtwoord (minimaal 12 tekens) voor je account.';
-  document.getElementById('setupEmailField').hidden = !isInvitation;
-  document.getElementById('setupNameField').hidden = !isInvitation;
-  document.getElementById('setupName').required = isInvitation;
-  document.getElementById('confirmPasswordField').hidden = !isInvitation;
-  document.getElementById('confirmPassword').required = isInvitation;
-  document.getElementById('setupSubmitBtn').textContent = isInvitation ? 'Account activeren' : 'Wachtwoord opslaan';
-  document.getElementById('setupEmail').value = session.user.email || '';
-  cleanAuthUrl(); // tokens uit de adresbalk halen
-}
-
 async function handleSession(session, eventName = '') {
   if (!session) {
     activeUserId = null;
     currentUserRole = 'user';
-    state = { modules: [], wishes: [] };
-    if (passwordSetupMode) return; // we zitten midden in het instellen van een wachtwoord
+    currentUserAccessTags = [];
+    document.getElementById('libraWishesLink').hidden = true;
     setAuthMode('login');
-    if (authCallbackPending && !authTokenHash) {
-      document.getElementById('authMessage').textContent = 'Deze link is ongeldig of verlopen. Vraag een nieuwe uitnodiging of resetmail aan.';
-    }
     return;
   }
-
-  // 1. Uitnodigings- of resetlink: direct naar het scherm om een wachtwoord aan te maken
-  const isRecovery = eventName === 'PASSWORD_RECOVERY' || authCallbackType === 'recovery';
-  const isInvite = authCallbackType === 'invite'
-    || authQueryParams.get('invite') === '1'
-    || session.user.user_metadata?.must_set_password === true;
-  if (authCallbackPending || isRecovery || session.user.user_metadata?.must_set_password === true) {
-    showPasswordSetup(session, isInvite && !isRecovery);
+  if (eventName === 'PASSWORD_RECOVERY' || session.user.user_metadata?.must_set_password) {
+    activeUserId = null;
+    setAuthMode('password');
+    const isInvitation = Boolean(session.user.user_metadata?.must_set_password);
+    document.getElementById('setupTitle').textContent = isInvitation ? 'Uitnodiging accepteren' : 'Wachtwoord instellen';
+    document.getElementById('setupDescription').textContent = isInvitation
+      ? 'Activeer je account door je naam en wachtwoord in te stellen.'
+      : 'Kies een nieuw wachtwoord voor je account.';
+    document.getElementById('setupEmailField').hidden = !isInvitation;
+    document.getElementById('setupNameField').hidden = !isInvitation;
+    document.getElementById('setupName').required = isInvitation;
+    document.getElementById('confirmPasswordField').hidden = !isInvitation;
+    document.getElementById('confirmPassword').required = isInvitation;
+    document.getElementById('setupSubmitBtn').textContent = isInvitation ? 'Account activeren' : 'Wachtwoord opslaan';
+    document.getElementById('setupEmail').value = session.user.email || '';
     return;
   }
-  if (passwordSetupMode) return;
   if (activeUserId === session.user.id) return;
-
-  // 2. Rechten controleren in Supabase voordat het dashboard wordt getoond
-  const access = await lookupAccess(session);
-  if (!access.ok) {
-    await denyAccess(access.reason === 'error'
-      ? `Je rechten konden niet worden gecontroleerd: ${access.detail}`
-      : 'Je account heeft geen toestemming om in te loggen. Neem contact op met een beheerder.');
+  const { data: profile, error } = await supabase.from('roadmap_profiles').select('role,access_tags').eq('user_id', session.user.id).single();
+  if (error || !profile) {
+    document.getElementById('authMessage').textContent = 'Dit account heeft geen toegang tot deze roadmap.';
+    await supabase.auth.signOut();
     return;
   }
-
-  // 3. Toegestaan: naar de startpagina en gegevens uit Supabase ophalen
-  currentUserRole = access.role;
+  currentUserRole = profile.role;
+  currentUserAccessTags = Array.isArray(profile.access_tags) ? profile.access_tags.map(tag => String(tag).toLowerCase()) : [];
   activeUserId = session.user.id;
+  document.getElementById('libraWishesLink').hidden = currentUserRole !== 'admin' && !currentUserAccessTags.includes('libra');
   document.querySelector('[data-view="edit"]').hidden = currentUserRole !== 'admin';
   document.querySelector('[data-view="admin"]').hidden = currentUserRole !== 'admin';
   document.getElementById('wishActionsHeader').hidden = currentUserRole !== 'admin';
   document.getElementById('wishPriorityHeader').hidden = currentUserRole !== 'admin';
-  document.getElementById('authMessage').textContent = '';
   document.getElementById('authGate').hidden = true;
   document.getElementById('appShell').hidden = false;
   document.body.classList.add('authenticated');
-  if (eventName === 'SIGNED_IN') {
-    cleanAuthUrl();
-    showView('roadmap'); // startpagina van het dashboard
-  }
-  await init(); // haalt roadmap en wensen op uit Supabase
-}
-
-function processAuthSession(session, eventName) {
-  if (!session) return handleSession(null, eventName);
-  const userId = session.user.id;
-  if (sessionTransitionUserId === userId && sessionTransitionPromise) return sessionTransitionPromise;
-  sessionTransitionUserId = userId;
-  const guarded = Promise.race([
-    handleSession(session, eventName),
-    new Promise((_, reject) => setTimeout(() => reject(new Error('het openen van het dashboard duurde te lang')), 20000))
-  ]);
-  sessionTransitionPromise = guarded.finally(() => {
-    if (sessionTransitionUserId === userId) {
-      sessionTransitionUserId = null;
-      sessionTransitionPromise = null;
-    }
-  });
-  return sessionTransitionPromise;
+  await init();
 }
 
 document.getElementById('loginForm').addEventListener('submit', async event => {
   event.preventDefault();
-  const button = event.submitter || event.target.querySelector('button[type="submit"]');
+  const button = event.submitter;
   button.disabled = true;
-  document.getElementById('authMessage').textContent = 'Bezig met inloggen...';
-  try {
-    const { data, error } = await supabaseClient.auth.signInWithPassword({ email: document.getElementById('loginEmail').value.trim(), password: document.getElementById('loginPassword').value });
-    if (error) {
-      document.getElementById('authMessage').textContent = 'Inloggen mislukt. Controleer je e-mailadres en wachtwoord.';
-    } else if (data.session) {
-      await processAuthSession(data.session, 'SIGNED_IN');
-      if (document.getElementById('authMessage').textContent === 'Bezig met inloggen...') document.getElementById('authMessage').textContent = '';
-    } else {
-      document.getElementById('authMessage').textContent = 'Inloggen is niet afgerond: Supabase heeft geen actieve sessie teruggegeven.';
-    }
-  } catch (error) {
-    console.error('Inloggen mislukt', error);
-    document.getElementById('authMessage').textContent = `Inloggen mislukt: ${error instanceof Error ? error.message : 'onbekende fout'}`;
-  } finally {
-    button.disabled = false;
-  }
+  document.getElementById('authMessage').textContent = '';
+  const { error } = await supabase.auth.signInWithPassword({ email: document.getElementById('loginEmail').value.trim(), password: document.getElementById('loginPassword').value });
+  if (error) document.getElementById('authMessage').textContent = 'Inloggen mislukt. Controleer je e-mailadres en wachtwoord.';
+  button.disabled = false;
 });
 
 document.getElementById('forgotPasswordBtn').addEventListener('click', async () => {
@@ -913,220 +784,67 @@ document.getElementById('forgotPasswordBtn').addEventListener('click', async () 
     document.getElementById('authMessage').textContent = 'Vul eerst je e-mailadres in.';
     return;
   }
-  try {
-    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}${location.pathname}` });
-    document.getElementById('authMessage').textContent = error ? 'De resetmail kon niet worden verstuurd.' : 'Als dit account bestaat, ontvang je een e-mail om je wachtwoord opnieuw in te stellen.';
-  } catch (error) {
-    document.getElementById('authMessage').textContent = `De resetmail kon niet worden verstuurd: ${error instanceof Error ? error.message : 'onbekende fout'}`;
-  }
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}${location.pathname}` });
+  document.getElementById('authMessage').textContent = error ? 'De resetmail kon niet worden verstuurd.' : 'Als dit account bestaat, ontvang je een e-mail om je wachtwoord opnieuw in te stellen.';
 });
 
 document.getElementById('passwordSetupForm').addEventListener('submit', async event => {
   event.preventDefault();
-  const button = event.submitter || event.target.querySelector('button[type="submit"]');
+  const button = event.submitter;
   const isInvitation = !document.getElementById('setupNameField').hidden;
   const password = document.getElementById('newPassword').value;
-  const message = document.getElementById('passwordMessage');
   if (isInvitation && password !== document.getElementById('confirmPassword').value) {
-    message.textContent = 'De wachtwoorden zijn niet gelijk.';
+    document.getElementById('passwordMessage').textContent = 'De wachtwoorden zijn niet gelijk.';
     return;
   }
   button.disabled = true;
-  message.textContent = '';
-  const email = document.getElementById('setupEmail').value.trim();
   const userData = isInvitation
     ? { must_set_password: false, full_name: document.getElementById('setupName').value.trim() }
     : { must_set_password: false };
-  try {
-    const { error } = await supabaseClient.auth.updateUser({ password, data: userData });
-    if (error) throw error;
+  const { error } = await supabase.auth.updateUser({ password, data: userData });
+  if (error) {
+    document.getElementById('passwordMessage').textContent = 'Account activeren is mislukt. Gebruik minimaal 12 tekens en probeer het opnieuw.';
+  } else {
     document.getElementById('passwordSetupForm').reset();
-    passwordSetupMode = null;
-    authCallbackPending = false;
-    await supabaseClient.auth.signOut();   // niet automatisch inloggen: eerst via de inlogpagina
-    cleanAuthUrl();
-    setAuthMode('login');
-    document.getElementById('loginEmail').value = email;
-    document.getElementById('loginPassword').value = '';
-    document.getElementById('authMessage').textContent = 'Je wachtwoord is ingesteld. Log nu in met je e-mailadres en nieuwe wachtwoord.';
-    document.getElementById('loginPassword').focus();
-  } catch (error) {
-    message.textContent = `Wachtwoord instellen is mislukt: ${error instanceof Error ? error.message : 'onbekende fout'}`;
-  } finally {
-    button.disabled = false;
+    document.getElementById('passwordMessage').textContent = 'Je account is geactiveerd.';
   }
+  button.disabled = false;
 });
 
-document.getElementById('signOutBtn').addEventListener('click', () => void supabaseClient.auth.signOut());
+document.getElementById('signOutBtn').addEventListener('click', () => void supabase.auth.signOut());
 
-const PROFILE_ROLES = [['admin', 'Beheerder'], ['user', 'Gebruiker']];
-let profileCache = [];
-
-function renderProfiles() {
-  const rows = document.getElementById('profileRows');
-  const formatDate = value => value && !Number.isNaN(new Date(value).getTime()) ? new Date(value).toLocaleDateString('nl-NL') : '';
-  rows.innerHTML = profileCache.length ? profileCache.map(profile => {
-    const own = profile.user_id === activeUserId;
-    const known = PROFILE_ROLES.some(([value]) => value === profile.role);
-    const options = (known ? PROFILE_ROLES : [[profile.role || '', `${profile.role || 'Onbekend'} (geen toegang)`], ...PROFILE_ROLES])
-      .map(([value, label]) => `<option value="${esc(value)}" ${value === profile.role ? 'selected' : ''}>${esc(label)}</option>`).join('');
-    return `<tr><td>${esc(profile.email || '')}${own ? ' <em>(jij)</em>' : ''}</td><td><select class="profile-role" data-user-id="${esc(profile.user_id)}" aria-label="Rol van ${esc(profile.email || profile.user_id)}" ${own ? 'disabled title="Je kunt je eigen rol niet wijzigen"' : ''}>${options}</select></td><td><code>${esc(profile.user_id)}</code></td><td>${esc(formatDate(profile.created_at))}</td><td>${own ? '' : `<button class="icon-btn" type="button" data-delete-user="${esc(profile.user_id)}">Verwijderen</button>`}</td></tr>`;
-  }).join('') : '<tr><td colspan="5">Geen profielen gevonden.</td></tr>';
-  document.getElementById('profileCount').textContent = `${profileCache.length} profiel${profileCache.length === 1 ? '' : 'en'}`;
-  rows.querySelectorAll('select.profile-role').forEach(select => select.addEventListener('change', () => void changeProfileRole(select)));
-  rows.querySelectorAll('[data-delete-user]').forEach(button => button.addEventListener('click', () => void deleteUserAccount(button)));
-}
-
-async function loadProfiles() {
-  const rows = document.getElementById('profileRows');
-  rows.innerHTML = '<tr><td colspan="5">Rechten laden...</td></tr>';
-  document.getElementById('profileCount').textContent = '';
-  try {
-    const params = new URLSearchParams({ select: 'user_id,email,role,created_at', order: 'created_at.asc', limit: '1000' });
-    profileCache = await spFetch(`${listUrl('roadmap_profiles')}?${params}`);
-    renderProfiles();
-  } catch (error) {
-    rows.innerHTML = `<tr><td colspan="5">Profielen konden niet worden geladen: ${esc(error instanceof Error ? error.message : 'onbekende fout')}</td></tr>`;
-  }
-}
-
-async function changeProfileRole(select) {
-  const profile = profileCache.find(item => item.user_id === select.dataset.userId);
-  const message = document.getElementById('profileMessage');
-  if (!profile) return;
-  const newRole = select.value;
-  const roleLabel = (PROFILE_ROLES.find(([value]) => value === newRole) || [, newRole])[1];
-  if (!confirm(`De rol van ${profile.email || profile.user_id} wijzigen naar ${roleLabel}?`)) {
-    select.value = profile.role;
+async function loadAdminUsers() {
+  const rows = document.getElementById('userRows');
+  rows.innerHTML = '<tr><td colspan="3">Accounts laden...</td></tr>';
+  const { data, error } = await supabase.functions.invoke('roadmap-admin', { body: { action: 'list-users' } });
+  if (error || !data?.users) {
+    rows.innerHTML = '<tr><td colspan="3">Gebruikers konden niet worden geladen.</td></tr>';
     return;
   }
-  select.disabled = true;
-  message.textContent = 'Rol opslaan...';
-  try {
-    const updated = await spFetch(`${listUrl('roadmap_profiles')}?user_id=eq.${encodeURIComponent(profile.user_id)}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' },
-      body: JSON.stringify({ role: newRole })
-    });
-    // Zonder rij terug is de wijziging door de rechten in Supabase geweigerd.
-    if (!Array.isArray(updated) || !updated.length) throw new Error('Supabase heeft de wijziging niet doorgevoerd (geen rechten).');
-    profile.role = updated[0].role;
-    message.textContent = `Rol van ${profile.email || profile.user_id} is nu ${roleLabel}.`;
-    toast('Rol opgeslagen in Supabase');
-  } catch (error) {
-    select.value = profile.role;
-    message.textContent = `Rol wijzigen mislukt: ${error instanceof Error ? error.message : 'onbekende fout'}`;
-  } finally {
-    select.disabled = profile.user_id === activeUserId;
-  }
+  rows.innerHTML = data.users.length ? data.users.map(user => `<tr><td>${esc(user.email)}</td><td>${esc(user.role === 'admin' ? 'Beheerder' : 'Gebruiker')}</td><td>${esc(new Date(user.created_at).toLocaleDateString('nl-NL'))}</td></tr>`).join('') : '<tr><td colspan="3">Geen accounts gevonden.</td></tr>';
 }
-
-async function functionErrorMessage(error, data) {
-  if (data?.error) return data.error;
-  try {
-    const body = await error.context.json();
-    if (body?.error) return body.error;
-  } catch (_) { /* geen leesbare foutmelding van de server */ }
-  return error?.message || 'onbekende fout';
-}
-
-async function deleteUserAccount(button) {
-  const profile = profileCache.find(item => item.user_id === button.dataset.deleteUser);
-  const message = document.getElementById('profileMessage');
-  if (!profile) return;
-  if (profile.user_id === activeUserId) {
-    message.textContent = 'Je kunt je eigen account niet verwijderen.';
-    return;
-  }
-  if (!confirm(`Het account van ${profile.email || profile.user_id} definitief verwijderen? Deze persoon kan daarna niet meer inloggen.`)) return;
-  button.disabled = true;
-  message.textContent = 'Account verwijderen...';
-  try {
-    const { data, error } = await supabaseClient.functions.invoke('roadmap-admin', { body: { action: 'delete-user', user_id: profile.user_id } });
-    if (error || data?.error) throw new Error(await functionErrorMessage(error, data));
-    profileCache = profileCache.filter(item => item.user_id !== profile.user_id);
-    renderProfiles();
-    message.textContent = `Account van ${profile.email || profile.user_id} is verwijderd.`;
-    toast('Account verwijderd uit Supabase');
-  } catch (error) {
-    button.disabled = false;
-    message.textContent = `Account verwijderen mislukt: ${error instanceof Error ? error.message : 'onbekende fout'}`;
-  }
-}
-
-document.getElementById('showCreatePassword').addEventListener('change', event => {
-  document.getElementById('createPassword').type = event.target.checked ? 'text' : 'password';
-});
-
-document.getElementById('createUserForm').addEventListener('submit', async event => {
-  event.preventDefault();
-  const button = event.submitter || event.target.querySelector('button[type="submit"]');
-  const message = document.getElementById('createUserMessage');
-  const email = document.getElementById('createEmail').value.trim().toLowerCase();
-  const password = document.getElementById('createPassword').value;
-  const role = document.getElementById('createRole').value;
-  if (password.length < 12) {
-    message.textContent = 'Het wachtwoord moet minimaal 12 tekens bevatten.';
-    return;
-  }
-  button.disabled = true;
-  message.textContent = 'Account aanmaken...';
-  try {
-    const { data, error } = await supabaseClient.functions.invoke('roadmap-admin', { body: { action: 'create-user', email, password, role } });
-    if (error || data?.error) throw new Error(await functionErrorMessage(error, data));
-    message.textContent = `Account voor ${email} is aangemaakt. De gebruiker kan nu inloggen.`;
-    event.target.reset();
-    document.getElementById('createPassword').type = 'password';
-    await loadProfiles();
-  } catch (error) {
-    message.textContent = `Account aanmaken mislukt: ${error instanceof Error ? error.message : 'onbekende fout'}`;
-  } finally {
-    button.disabled = false;
-  }
-});
 
 document.getElementById('inviteUserForm').addEventListener('submit', async event => {
   event.preventDefault();
-  const button = event.submitter || event.target.querySelector('button[type="submit"]');
+  const button = event.submitter;
   button.disabled = true;
   const message = document.getElementById('inviteMessage');
   message.textContent = '';
   const email = document.getElementById('inviteEmail').value.trim().toLowerCase();
-  try {
-    const { data, error } = await supabaseClient.functions.invoke('roadmap-admin', { body: { action: 'invite-user', email } });
-    if (error || data?.error) {
-      message.textContent = `Uitnodiging versturen is mislukt: ${error?.message || data?.error || 'onbekende fout'}`;
-    } else {
-      message.textContent = 'Uitnodiging verstuurd. De link opent direct het scherm om het account af te ronden.';
-      event.target.reset();
-      await loadProfiles();
-    }
-  } catch (error) {
-    message.textContent = `Uitnodiging versturen is mislukt: ${error instanceof Error ? error.message : 'onbekende fout'}`;
-  } finally {
-    button.disabled = false;
+  const { data, error } = await supabase.functions.invoke('roadmap-admin', { body: { action: 'invite-user', email } });
+  message.textContent = error || data?.error ? 'Uitnodiging versturen is mislukt.' : 'Uitnodiging verstuurd. De gebruiker stelt zelf een wachtwoord in via de e-mail.';
+  if (!error && !data?.error) {
+    event.target.reset();
+    await loadAdminUsers();
   }
+  button.disabled = false;
 });
 
-document.getElementById('refreshUsersBtn').addEventListener('click', () => void loadProfiles());
+document.getElementById('refreshUsersBtn').addEventListener('click', () => void loadAdminUsers());
 
-supabaseClient.auth.onAuthStateChange((eventName, session) => {
-  setTimeout(() => {
-    void processAuthSession(session, eventName).catch(error => {
-      document.getElementById('authMessage').textContent = `De website kon niet worden geopend: ${error instanceof Error ? error.message : 'onbekende fout'}`;
-    });
-  }, 0);
+supabase.auth.onAuthStateChange((eventName, session) => {
+  setTimeout(() => void handleSession(session, eventName), 0);
 });
-
-if (authTokenHash) {
-  supabaseClient.auth.verifyOtp({ token_hash: authTokenHash, type: authCallbackType || 'invite' }).then(({ error }) => {
-    if (error) {
-      cleanAuthUrl();
-      setAuthMode('login');
-      document.getElementById('authMessage').textContent = 'Deze link is ongeldig of verlopen. Vraag een nieuwe uitnodiging of resetmail aan.';
-    }
-  });
-}
 </script>
 </body>
 </html>
