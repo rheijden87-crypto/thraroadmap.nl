@@ -23,6 +23,7 @@ main{max-width:1540px;margin:auto;padding:26px clamp(14px,3vw,44px) 60px}.view{d
 .wish-priorities{display:grid;grid-template-columns:repeat(2,minmax(max-content,1fr));gap:7px 12px}.wish-priorities label{display:flex;align-items:center;gap:5px;white-space:nowrap;font-size:.84rem;font-weight:600}.wish-priorities input{accent-color:var(--blue)}
 .roadmap{grid-template-columns:repeat(9,minmax(180px,1fr));min-width:1260px}
 .roadmap-card{cursor:pointer}.roadmap-card:hover{background:#f1f8fa;border-color:var(--blue)}.roadmap-card:focus-visible{outline:3px solid rgba(0,166,186,.35);outline-offset:2px}
+.expert-fieldset{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:16px 0 0;background:#f8fbfd}.expert-fieldset legend{font-weight:700;font-size:.92rem;padding:0 6px}.expert-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 14px}.expert-grid label{display:flex;align-items:center;gap:7px;font-weight:600;font-size:.92rem;cursor:pointer}.expert-grid input{accent-color:var(--blue);width:16px;height:16px}.tag{display:inline-block;background:#e3f4f7;color:#06586a;border-radius:999px;padding:2px 9px;margin:2px 3px 2px 0;font-size:.8rem;font-weight:700;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -55,6 +56,7 @@ main{max-width:1540px;margin:auto;padding:26px clamp(14px,3vw,44px) 60px}.view{d
     <button class="btn btn-primary" data-view="wishes">Backlog</button>
     <button class="btn btn-secondary" data-view="edit" hidden>Roadmap aanpassen</button>
     <button class="btn btn-light" data-view="admin" hidden>Gebruikers</button>
+    <button class="btn btn-secondary" data-view="libra" id="libraNavBtn" hidden>Libra-wensen</button>
     <button class="btn btn-ghost" id="signOutBtn" type="button">Uitloggen</button>
   </nav>
 </header>
@@ -120,7 +122,25 @@ main{max-width:1540px;margin:auto;padding:26px clamp(14px,3vw,44px) 60px}.view{d
     <div class="separator"></div><div class="actions"><h2>Toegangsrechten (roadmap_profiles)</h2><span class="count" id="profileCount"></span><button class="btn btn-ghost" id="refreshUsersBtn" type="button">Vernieuwen</button></div>
     <p class="hint">Rechtstreeks uit de Supabase-tabel <code>roadmap_profiles</code>. Kies een andere rol om die direct in Supabase op te slaan. Je eigen rol kun je niet wijzigen.</p>
     <p class="auth-message" id="profileMessage" role="status" aria-live="polite"></p>
-    <div class="table-wrap admin-users"><table><thead><tr><th>E-mailadres</th><th>Rol</th><th>Gebruikers-ID</th><th>Aangemaakt</th><th>Actie</th></tr></thead><tbody id="profileRows"></tbody></table></div>
+    <div class="table-wrap admin-users"><table><thead><tr><th>E-mailadres</th><th>Rol</th><th>Libra</th><th>Gebruikers-ID</th><th>Aangemaakt</th><th>Actie</th></tr></thead><tbody id="profileRows"></tbody></table></div>
+  </div>
+</section>
+<section id="libraView" class="view" aria-labelledby="libraTitle">
+  <div class="toolbar"><div><strong id="libraTitle">Wensen van Libra</strong><p>Alleen zichtbaar voor Libra-gebruikers. Noteer een wens voor een module en geef aan welke expertgroepen mogelijk ook interesse hebben.</p></div><button class="btn btn-light" data-view="roadmap">Terug naar roadmap</button></div>
+  <div class="panel">
+    <h2>Nieuwe Libra-wens toevoegen</h2><p class="hint">Module, doelgroep en aanvrager zijn verplicht.</p>
+    <form id="libraWishForm">
+      <div class="form-grid">
+        <div class="field"><label for="libraModule">Wens voor module</label><input id="libraModule" required maxlength="140" placeholder="Bijv. Omgaan met vermoeidheid"></div>
+        <div class="field"><label for="libraTarget">Doelgroep</label><input id="libraTarget" required maxlength="100" placeholder="Bijv. volwassenen met NAH"></div>
+        <div class="field"><label for="libraRequester">Aangevraagd door</label><input id="libraRequester" required maxlength="100" placeholder="Naam van de aanvrager"></div>
+      </div>
+      <fieldset class="expert-fieldset"><legend>Expertgroepen die eventueel ook interesse hebben</legend><div class="expert-grid" id="libraExpertList"></div></fieldset>
+      <div class="actions"><button class="btn btn-primary" type="submit">Wens opslaan</button><span class="count" id="libraWishCount"></span></div>
+    </form>
+    <div class="separator"></div>
+    <h2>Overzicht Libra-wensen</h2>
+    <div class="table-wrap"><table><thead><tr><th>Wens voor module</th><th>Doelgroep</th><th>Aangevraagd door</th><th>Datum</th><th>Interesse expertgroepen</th><th class="no-print">Actie</th></tr></thead><tbody id="libraWishRows"></tbody></table></div>
   </div>
 </section>
 </main>
@@ -192,6 +212,8 @@ let selectedDevelopers = new Set();
 let state = {modules:[], wishes:[]};
 let usingSharePoint = false;
 let currentUserRole = 'user';
+let currentUserIsLibra = false;
+let libraWishes = [];
 let activeUserId = null;
 let passwordSetupMode = null;
 let sessionTransitionUserId = null;
@@ -392,11 +414,13 @@ function renderAll() {
 
 function showView(name) {
   if (['edit', 'admin'].includes(name) && currentUserRole !== 'admin') name = 'roadmap';
+  if (name === 'libra' && !currentUserIsLibra) name = 'roadmap';
   document.querySelectorAll('.view').forEach(view => view.classList.toggle('active', view.id === `${name}View`));
   location.hash = name === 'roadmap' ? '' : name;
   if (name === 'wishes') renderWishes();
   if (name === 'edit') renderEdit();
   if (name === 'admin') void loadProfiles();
+  if (name === 'libra') void loadLibraWishes();
 }
 
 async function updateModule(id, key, value) {
@@ -730,7 +754,7 @@ async function init() {
     setStorageStatus(false, error instanceof Error ? error.message : 'onbekende fout');
   }
   const startView = location.hash.slice(1);
-  if (['wishes', 'edit', 'admin'].includes(startView)) showView(startView);
+  if (['wishes', 'edit', 'admin', 'libra'].includes(startView)) showView(startView);
 }
 
 window.addEventListener('pageshow', async event => {
@@ -760,6 +784,8 @@ function cleanAuthUrl() {
 async function denyAccess(message) {
   activeUserId = null;
   currentUserRole = 'user';
+  currentUserIsLibra = false;
+  libraWishes = [];
   state = { modules: [], wishes: [] };
   try { await supabaseClient.auth.signOut(); } catch (_) { /* sessie lokaal wissen is voldoende */ }
   cleanAuthUrl();
@@ -772,7 +798,7 @@ async function lookupAccess(session) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 10000);
   try {
-    const params = new URLSearchParams({ select: 'role', user_id: `eq.${session.user.id}` });
+    const params = new URLSearchParams({ select: 'role,libra', user_id: `eq.${session.user.id}` });
     const response = await fetch(`${SUPABASE_URL}/rest/v1/roadmap_profiles?${params}`, {
       cache: 'no-store',
       signal: controller.signal,
@@ -785,7 +811,7 @@ async function lookupAccess(session) {
     const rows = await response.json();
     const profile = Array.isArray(rows) ? rows[0] : null;
     if (!profile || !ALLOWED_ROLES.includes(profile.role)) return { ok: false, reason: 'no-access' };
-    return { ok: true, role: profile.role };
+    return { ok: true, role: profile.role, libra: profile.libra === true };
   } catch (error) {
     return { ok: false, reason: 'error', detail: error.name === 'AbortError' ? 'time-out bij het ophalen van je rechten' : error.message };
   } finally {
@@ -818,6 +844,8 @@ async function handleSession(session, eventName = '') {
   if (!session) {
     activeUserId = null;
     currentUserRole = 'user';
+    currentUserIsLibra = false;
+    libraWishes = [];
     state = { modules: [], wishes: [] };
     if (passwordSetupMode) return; // we zitten midden in het instellen van een wachtwoord
     setAuthMode('login');
@@ -850,9 +878,11 @@ async function handleSession(session, eventName = '') {
 
   // 3. Toegestaan: naar de startpagina en gegevens uit Supabase ophalen
   currentUserRole = access.role;
+  currentUserIsLibra = access.libra === true;
   activeUserId = session.user.id;
   document.querySelector('[data-view="edit"]').hidden = currentUserRole !== 'admin';
   document.querySelector('[data-view="admin"]').hidden = currentUserRole !== 'admin';
+  document.getElementById('libraNavBtn').hidden = !currentUserIsLibra;
   document.getElementById('wishActionsHeader').hidden = currentUserRole !== 'admin';
   document.getElementById('wishPriorityHeader').hidden = currentUserRole !== 'admin';
   document.getElementById('authMessage').textContent = '';
@@ -959,6 +989,96 @@ document.getElementById('passwordSetupForm').addEventListener('submit', async ev
 
 document.getElementById('signOutBtn').addEventListener('click', () => void supabaseClient.auth.signOut());
 
+const EXPERT_GROUPS = ['0-4 jaar','ALK','Amputatie','Arbeid','Chronische pijn','CP','DCD','EMB','Hart-long','NAH','NAH kind','NMA','NMA kind','Oncologie','Trauma','VIN'];
+const LIBRA_TABLE = 'libra_wensen';
+
+document.getElementById('libraExpertList').innerHTML = EXPERT_GROUPS
+  .map((group, i) => `<label for="libraExpert${i}"><input type="checkbox" id="libraExpert${i}" name="libraExpert" value="${esc(group)}"> ${esc(group)}</label>`).join('');
+
+function renderLibraWishes() {
+  const rows = document.getElementById('libraWishRows');
+  const formatDate = value => value && !Number.isNaN(new Date(value).getTime()) ? new Date(value).toLocaleDateString('nl-NL') : '';
+  rows.innerHTML = libraWishes.length ? libraWishes.map(item => `<tr><td>${esc(item.module)}</td><td>${esc(item.doelgroep)}</td><td>${esc(item.aangevraagd_door)}</td><td>${esc(formatDate(item.created_at))}</td><td>${(item.expertgroepen || []).length ? item.expertgroepen.map(group => `<span class="tag">${esc(group)}</span>`).join('') : '<em>geen</em>'}</td><td class="no-print"><button class="icon-btn" type="button" data-delete-libra="${esc(item.id)}">Verwijderen</button></td></tr>`).join('') : '<tr><td colspan="6">Nog geen Libra-wensen.</td></tr>';
+  document.getElementById('libraWishCount').textContent = `${libraWishes.length} wens${libraWishes.length === 1 ? '' : 'en'}`;
+}
+
+async function loadLibraWishes() {
+  if (!currentUserIsLibra) return;
+  const rows = document.getElementById('libraWishRows');
+  rows.innerHTML = '<tr><td colspan="6">Laden...</td></tr>';
+  try {
+    const params = new URLSearchParams({ select: 'id,created_at,module,doelgroep,aangevraagd_door,expertgroepen', order: 'created_at.desc', limit: '1000' });
+    libraWishes = await spFetch(`${listUrl(LIBRA_TABLE)}?${params}`);
+    renderLibraWishes();
+  } catch (error) {
+    rows.innerHTML = `<tr><td colspan="6">Libra-wensen konden niet worden geladen: ${esc(error instanceof Error ? error.message : 'onbekende fout')}</td></tr>`;
+  }
+}
+
+document.getElementById('libraWishForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!currentUserIsLibra) return toast('Alleen Libra-gebruikers kunnen hier wensen toevoegen.');
+  const button = event.submitter || event.target.querySelector('button[type="submit"]');
+  const payload = {
+    module: document.getElementById('libraModule').value.trim(),
+    doelgroep: document.getElementById('libraTarget').value.trim(),
+    aangevraagd_door: document.getElementById('libraRequester').value.trim(),
+    expertgroepen: [...document.querySelectorAll('input[name="libraExpert"]:checked')].map(box => box.value)
+  };
+  button.disabled = true;
+  try {
+    await addItem(LIBRA_TABLE, payload);
+    event.target.reset();
+    await loadLibraWishes();
+    toast('Libra-wens opgeslagen in Supabase');
+  } catch (error) {
+    toast(`Libra-wens kon niet worden opgeslagen: ${error instanceof Error ? error.message : 'onbekende fout'}`);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+document.getElementById('libraWishRows').addEventListener('click', async event => {
+  const button = event.target.closest('[data-delete-libra]');
+  if (!button) return;
+  const item = libraWishes.find(entry => String(entry.id) === button.dataset.deleteLibra);
+  if (!item || !confirm(`Libra-wens "${item.module}" verwijderen?`)) return;
+  button.disabled = true;
+  try {
+    await deleteItem(LIBRA_TABLE, item.id);
+    await loadLibraWishes();
+    toast('Libra-wens verwijderd');
+  } catch (error) {
+    button.disabled = false;
+    toast(`Verwijderen mislukt: ${error instanceof Error ? error.message : 'onbekende fout'}`);
+  }
+});
+
+async function changeProfileLibra(box) {
+  const profile = profileCache.find(item => item.user_id === box.dataset.userId);
+  const message = document.getElementById('profileMessage');
+  if (!profile) return;
+  const wanted = box.checked;
+  box.disabled = true;
+  message.textContent = 'Libra-kenmerk opslaan...';
+  try {
+    const updated = await spFetch(`${listUrl('roadmap_profiles')}?user_id=eq.${encodeURIComponent(profile.user_id)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' },
+      body: JSON.stringify({ libra: wanted })
+    });
+    if (!Array.isArray(updated) || !updated.length) throw new Error('Supabase heeft de wijziging niet doorgevoerd (geen rechten).');
+    profile.libra = updated[0].libra === true;
+    message.textContent = `${profile.email || profile.user_id} ${profile.libra ? 'heeft nu' : 'heeft niet langer'} het Libra-kenmerk.`;
+    toast('Libra-kenmerk opgeslagen in Supabase');
+  } catch (error) {
+    box.checked = profile.libra === true;
+    message.textContent = `Libra-kenmerk wijzigen mislukt: ${error instanceof Error ? error.message : 'onbekende fout'}`;
+  } finally {
+    box.disabled = false;
+  }
+}
+
 const PROFILE_ROLES = [['admin', 'Beheerder'], ['user', 'Gebruiker']];
 let profileCache = [];
 
@@ -970,23 +1090,24 @@ function renderProfiles() {
     const known = PROFILE_ROLES.some(([value]) => value === profile.role);
     const options = (known ? PROFILE_ROLES : [[profile.role || '', `${profile.role || 'Onbekend'} (geen toegang)`], ...PROFILE_ROLES])
       .map(([value, label]) => `<option value="${esc(value)}" ${value === profile.role ? 'selected' : ''}>${esc(label)}</option>`).join('');
-    return `<tr><td>${esc(profile.email || '')}${own ? ' <em>(jij)</em>' : ''}</td><td><select class="profile-role" data-user-id="${esc(profile.user_id)}" aria-label="Rol van ${esc(profile.email || profile.user_id)}" ${own ? 'disabled title="Je kunt je eigen rol niet wijzigen"' : ''}>${options}</select></td><td><code>${esc(profile.user_id)}</code></td><td>${esc(formatDate(profile.created_at))}</td><td>${own ? '' : `<button class="icon-btn" type="button" data-delete-user="${esc(profile.user_id)}">Verwijderen</button>`}</td></tr>`;
-  }).join('') : '<tr><td colspan="5">Geen profielen gevonden.</td></tr>';
+    return `<tr><td>${esc(profile.email || '')}${own ? ' <em>(jij)</em>' : ''}</td><td><select class="profile-role" data-user-id="${esc(profile.user_id)}" aria-label="Rol van ${esc(profile.email || profile.user_id)}" ${own ? 'disabled title="Je kunt je eigen rol niet wijzigen"' : ''}>${options}</select></td><td><input type="checkbox" class="profile-libra" data-user-id="${esc(profile.user_id)}" aria-label="Libra-kenmerk van ${esc(profile.email || profile.user_id)}" ${profile.libra ? 'checked' : ''}></td><td><code>${esc(profile.user_id)}</code></td><td>${esc(formatDate(profile.created_at))}</td><td>${own ? '' : `<button class="icon-btn" type="button" data-delete-user="${esc(profile.user_id)}">Verwijderen</button>`}</td></tr>`;
+  }).join('') : '<tr><td colspan="6">Geen profielen gevonden.</td></tr>';
   document.getElementById('profileCount').textContent = `${profileCache.length} profiel${profileCache.length === 1 ? '' : 'en'}`;
   rows.querySelectorAll('select.profile-role').forEach(select => select.addEventListener('change', () => void changeProfileRole(select)));
+  rows.querySelectorAll('input.profile-libra').forEach(box => box.addEventListener('change', () => void changeProfileLibra(box)));
   rows.querySelectorAll('[data-delete-user]').forEach(button => button.addEventListener('click', () => void deleteUserAccount(button)));
 }
 
 async function loadProfiles() {
   const rows = document.getElementById('profileRows');
-  rows.innerHTML = '<tr><td colspan="5">Rechten laden...</td></tr>';
+  rows.innerHTML = '<tr><td colspan="6">Rechten laden...</td></tr>';
   document.getElementById('profileCount').textContent = '';
   try {
-    const params = new URLSearchParams({ select: 'user_id,email,role,created_at', order: 'created_at.asc', limit: '1000' });
+    const params = new URLSearchParams({ select: 'user_id,email,role,libra,created_at', order: 'created_at.asc', limit: '1000' });
     profileCache = await spFetch(`${listUrl('roadmap_profiles')}?${params}`);
     renderProfiles();
   } catch (error) {
-    rows.innerHTML = `<tr><td colspan="5">Profielen konden niet worden geladen: ${esc(error instanceof Error ? error.message : 'onbekende fout')}</td></tr>`;
+    rows.innerHTML = `<tr><td colspan="6">Profielen konden niet worden geladen: ${esc(error instanceof Error ? error.message : 'onbekende fout')}</td></tr>`;
   }
 }
 
