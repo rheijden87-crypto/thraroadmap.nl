@@ -24,6 +24,7 @@ main{max-width:1540px;margin:auto;padding:26px clamp(14px,3vw,44px) 60px}.view{d
 .roadmap{grid-template-columns:repeat(9,minmax(180px,1fr));min-width:1260px}
 .roadmap-card{cursor:pointer}.roadmap-card:hover{background:#f1f8fa;border-color:var(--blue)}.roadmap-card:focus-visible{outline:3px solid rgba(0,166,186,.35);outline-offset:2px}
 .expert-fieldset{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:16px 0 0;background:#f8fbfd}.expert-fieldset legend{font-weight:700;font-size:.92rem;padding:0 6px}.expert-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 14px}.expert-grid label{display:flex;align-items:center;gap:7px;font-weight:600;font-size:.92rem;cursor:pointer}.expert-grid input{accent-color:var(--blue);width:16px;height:16px}.tag{display:inline-block;background:#e3f4f7;color:#06586a;border-radius:999px;padding:2px 9px;margin:2px 3px 2px 0;font-size:.8rem;font-weight:700;white-space:nowrap}
+.expert-dropdown{min-width:190px}.expert-dropdown summary{display:inline-block;padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:#f8fbfd;color:var(--navy);font-weight:700;cursor:pointer;white-space:nowrap}.expert-dropdown-menu{display:grid;gap:6px;margin-top:7px;padding:9px;border:1px solid var(--line);border-radius:8px;background:#fff}.expert-dropdown-menu label{display:flex;align-items:center;gap:7px;white-space:nowrap}.expert-dropdown-menu input{accent-color:var(--blue)}.expert-dropdown-menu input:disabled{cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -140,7 +141,7 @@ main{max-width:1540px;margin:auto;padding:26px clamp(14px,3vw,44px) 60px}.view{d
     </form>
     <div class="separator"></div>
     <h2>Overzicht Libra-wensen</h2>
-    <div class="table-wrap"><table><thead><tr><th>Wens voor module</th><th>Doelgroep</th><th>Aangevraagd door</th><th>Datum</th><th>Interesse expertgroepen</th><th class="no-print">Actie</th></tr></thead><tbody id="libraWishRows"></tbody></table></div>
+    <div class="table-wrap"><table><thead><tr><th>Wens voor module</th><th>Doelgroep</th><th>Aangevraagd door</th><th>Datum</th><th>Interesse expertgroepen</th><th>Aantal expertgroepen</th><th class="no-print">Actie</th></tr></thead><tbody id="libraWishRows"></tbody></table></div>
   </div>
 </section>
 </main>
@@ -995,11 +996,52 @@ const LIBRA_TABLE = 'libra_wensen';
 document.getElementById('libraExpertList').innerHTML = EXPERT_GROUPS
   .map((group, i) => `<label for="libraExpert${i}"><input type="checkbox" id="libraExpert${i}" name="libraExpert" value="${esc(group)}"> ${esc(group)}</label>`).join('');
 
-function renderLibraWishes() {
+function renderLibraWishes(openWishId = null) {
   const rows = document.getElementById('libraWishRows');
   const formatDate = value => value && !Number.isNaN(new Date(value).getTime()) ? new Date(value).toLocaleDateString('nl-NL') : '';
-  rows.innerHTML = libraWishes.length ? libraWishes.map(item => `<tr><td>${esc(item.module)}</td><td>${esc(item.doelgroep)}</td><td>${esc(item.aangevraagd_door)}</td><td>${esc(formatDate(item.created_at))}</td><td>${(item.expertgroepen || []).length ? item.expertgroepen.map(group => `<span class="tag">${esc(group)}</span>`).join('') : '<em>geen</em>'}</td><td class="no-print"><button class="btn btn-secondary" type="button" data-move-libra="${esc(item.id)}">Naar backlog</button> <button class="icon-btn" type="button" data-delete-libra="${esc(item.id)}">Verwijderen</button></td></tr>`).join('') : '<tr><td colspan="6">Nog geen Libra-wensen.</td></tr>';
+  rows.innerHTML = libraWishes.length ? libraWishes.map(item => {
+    const groups = Array.isArray(item.expertgroepen) ? [...new Set(item.expertgroepen)] : [];
+    const submitterGroup = groups[0] || '';
+    const groupOptions = [...new Set([...EXPERT_GROUPS, ...groups])];
+    const visibleGroups = groups.slice(0, 3).map(group => esc(group)).join(', ');
+    const groupSummary = groups.length
+      ? `${visibleGroups}${groups.length > 3 ? ',...' : ''}`
+      : 'Geen expertgroepen';
+    return `<tr><td>${esc(item.module)}</td><td>${esc(item.doelgroep)}</td><td>${esc(item.aangevraagd_door)}</td><td>${esc(formatDate(item.created_at))}</td><td><details class="expert-dropdown" data-libra-dropdown="${esc(item.id)}"><summary>${groupSummary}</summary><div class="expert-dropdown-menu">${groupOptions.map(group => `<label title="${group === submitterGroup ? 'De eerste opgeslagen expertgroep kan niet worden verwijderd' : ''}"><input type="checkbox" data-libra-expert-wish="${esc(item.id)}" value="${esc(group)}" ${groups.includes(group) ? 'checked' : ''} ${group === submitterGroup ? 'disabled' : ''}>${esc(group)}${group === submitterGroup ? ' (indiener)' : ''}</label>`).join('')}</div></details></td><td>${groups.length}</td><td class="no-print"><button class="btn btn-secondary" type="button" data-move-libra="${esc(item.id)}">Naar backlog</button> <button class="icon-btn" type="button" data-delete-libra="${esc(item.id)}">Verwijderen</button></td></tr>`;
+  }).join('') : '<tr><td colspan="7">Nog geen Libra-wensen.</td></tr>';
   document.getElementById('libraWishCount').textContent = `${libraWishes.length} wens${libraWishes.length === 1 ? '' : 'en'}`;
+  rows.querySelectorAll('[data-libra-expert-wish]').forEach(input => input.addEventListener('change', () => {
+    void updateLibraWishExpertGroup(input.dataset.libraExpertWish, input.value, input.checked);
+  }));
+  if (openWishId !== null) {
+    const dropdown = [...rows.querySelectorAll('[data-libra-dropdown]')].find(item => item.dataset.libraDropdown === String(openWishId));
+    if (dropdown) dropdown.open = true;
+  }
+}
+
+async function updateLibraWishExpertGroup(id, group, checked) {
+  const item = libraWishes.find(entry => String(entry.id) === String(id));
+  if (!item) return;
+  const previous = Array.isArray(item.expertgroepen) ? [...item.expertgroepen] : [];
+  const submitterGroup = previous[0] || '';
+  if (group === submitterGroup) return;
+  const updatedGroups = checked
+    ? [...new Set([...previous, group])]
+    : previous.filter(existing => existing !== group);
+  item.expertgroepen = updatedGroups;
+  renderLibraWishes(id);
+  document.querySelectorAll('[data-libra-expert-wish]').forEach(input => {
+    if (input.dataset.libraExpertWish === String(id)) input.disabled = true;
+  });
+  try {
+    await updateItem(LIBRA_TABLE, item.id, { expertgroepen: updatedGroups });
+    toast('Expertgroepen opgeslagen in Supabase');
+    renderLibraWishes(id);
+  } catch (error) {
+    item.expertgroepen = previous;
+    renderLibraWishes(id);
+    toast(`Expertgroepen niet opgeslagen: ${error instanceof Error ? error.message : 'onbekende fout'}`);
+  }
 }
 
 async function loadLibraWishes() {
