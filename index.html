@@ -998,7 +998,7 @@ document.getElementById('libraExpertList').innerHTML = EXPERT_GROUPS
 function renderLibraWishes() {
   const rows = document.getElementById('libraWishRows');
   const formatDate = value => value && !Number.isNaN(new Date(value).getTime()) ? new Date(value).toLocaleDateString('nl-NL') : '';
-  rows.innerHTML = libraWishes.length ? libraWishes.map(item => `<tr><td>${esc(item.module)}</td><td>${esc(item.doelgroep)}</td><td>${esc(item.aangevraagd_door)}</td><td>${esc(formatDate(item.created_at))}</td><td>${(item.expertgroepen || []).length ? item.expertgroepen.map(group => `<span class="tag">${esc(group)}</span>`).join('') : '<em>geen</em>'}</td><td class="no-print"><button class="icon-btn" type="button" data-delete-libra="${esc(item.id)}">Verwijderen</button></td></tr>`).join('') : '<tr><td colspan="6">Nog geen Libra-wensen.</td></tr>';
+  rows.innerHTML = libraWishes.length ? libraWishes.map(item => `<tr><td>${esc(item.module)}</td><td>${esc(item.doelgroep)}</td><td>${esc(item.aangevraagd_door)}</td><td>${esc(formatDate(item.created_at))}</td><td>${(item.expertgroepen || []).length ? item.expertgroepen.map(group => `<span class="tag">${esc(group)}</span>`).join('') : '<em>geen</em>'}</td><td class="no-print"><button class="btn btn-secondary" type="button" data-move-libra="${esc(item.id)}">Naar backlog</button> <button class="icon-btn" type="button" data-delete-libra="${esc(item.id)}">Verwijderen</button></td></tr>`).join('') : '<tr><td colspan="6">Nog geen Libra-wensen.</td></tr>';
   document.getElementById('libraWishCount').textContent = `${libraWishes.length} wens${libraWishes.length === 1 ? '' : 'en'}`;
 }
 
@@ -1039,6 +1039,8 @@ document.getElementById('libraWishForm').addEventListener('submit', async event 
 });
 
 document.getElementById('libraWishRows').addEventListener('click', async event => {
+  const moveButton = event.target.closest('[data-move-libra]');
+  if (moveButton) return void moveLibraWishToBacklog(moveButton);
   const button = event.target.closest('[data-delete-libra]');
   if (!button) return;
   const item = libraWishes.find(entry => String(entry.id) === button.dataset.deleteLibra);
@@ -1053,6 +1055,29 @@ document.getElementById('libraWishRows').addEventListener('click', async event =
     toast(`Verwijderen mislukt: ${error instanceof Error ? error.message : 'onbekende fout'}`);
   }
 });
+
+async function moveLibraWishToBacklog(button) {
+  const item = libraWishes.find(entry => String(entry.id) === button.dataset.moveLibra);
+  if (!item) return;
+  if (!confirm(`"${item.module}" overzetten naar de backlog?\n\nDe wens verdwijnt van deze Libra-pagina. De backlog bewaart alleen module, doelgroep en centrum (Libra); aanvrager en expertgroepen worden daar niet opgeslagen.`)) return;
+  button.disabled = true;
+  try {
+    const wish = { id: uid('w'), module: item.module, target: item.doelgroep, centre: 'Libra', date: getTodayDmy(), priority: [] };
+    await addItem(SP_WISHES_LIST_TITLE, wishPayload(wish));
+    try {
+      await deleteItem(LIBRA_TABLE, item.id);
+    } catch (error) {
+      toast('Wens staat nu in de backlog, maar kon niet van de Libra-pagina worden verwijderd. Verwijder hem handmatig.');
+      await Promise.all([loadLibraWishes(), reloadFromSharePoint()]);
+      return;
+    }
+    await Promise.all([loadLibraWishes(), reloadFromSharePoint()]);
+    toast('Wens overgezet naar de backlog');
+  } catch (error) {
+    button.disabled = false;
+    toast(`Overzetten mislukt: ${error instanceof Error ? error.message : 'onbekende fout'}`);
+  }
+}
 
 async function changeProfileLibra(box) {
   const profile = profileCache.find(item => item.user_id === box.dataset.userId);
