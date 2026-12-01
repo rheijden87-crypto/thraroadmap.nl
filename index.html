@@ -1176,29 +1176,79 @@ async function functionErrorMessage(error, data) {
   return error?.message || 'onbekende fout';
 }
 
+
 async function deleteUserAccount(button) {
-  const profile = profileCache.find(item => item.user_id === button.dataset.deleteUser);
+  const profile = profileCache.find(
+    item => item.user_id === button.dataset.deleteUser
+  );
+
   const message = document.getElementById('profileMessage');
+
   if (!profile) return;
+
   if (profile.user_id === activeUserId) {
     message.textContent = 'Je kunt je eigen account niet verwijderen.';
     return;
   }
-  if (!confirm(`Het account van ${profile.email || profile.user_id} definitief verwijderen? Deze persoon kan daarna niet meer inloggen.`)) return;
+
+  if (!confirm(
+    `Het account van ${profile.email || profile.user_id} definitief verwijderen?`
+  )) return;
+
   button.disabled = true;
   message.textContent = 'Account verwijderen...';
+
   try {
-    const { data, error } = await supabaseClient.functions.invoke('roadmap-admin', { body: { action: 'delete-user', user_id: profile.user_id } });
-    if (error || data?.error) throw new Error(await functionErrorMessage(error, data));
-    profileCache = profileCache.filter(item => item.user_id !== profile.user_id);
+    // Actieve beheerderssessie ophalen
+    const { data: { session }, error: sessionError } =
+      await supabaseClient.auth.getSession();
+
+    if (sessionError || !session?.access_token) {
+      throw new Error('Geen geldige beheerderssessie. Log opnieuw in.');
+    }
+
+    // Verwijderopdracht naar de beveiligde Edge Function
+    const { data, error } = await supabaseClient.functions.invoke(
+      'roadmap-admin',
+      {
+        body: {
+          action: 'delete-user',
+          user_id: profile.user_id
+        },
+        headers: {
+          Authorization: `Bearer ${session.access_token}`
+        }
+      }
+    );
+
+    if (error || data?.error) {
+      throw new Error(
+        await functionErrorMessage(error, data)
+      );
+    }
+
+    // Alleen uit de lokale lijst verwijderen na serverbevestiging
+    profileCache = profileCache.filter(
+      item => item.user_id !== profile.user_id
+    );
+
     renderProfiles();
-    message.textContent = `Account van ${profile.email || profile.user_id} is verwijderd.`;
+
+    message.textContent =
+      `Account van ${profile.email || profile.user_id} is verwijderd.`;
+
     toast('Account verwijderd uit Supabase');
+
   } catch (error) {
     button.disabled = false;
-    message.textContent = `Account verwijderen mislukt: ${error instanceof Error ? error.message : 'onbekende fout'}`;
+
+    message.textContent =
+      `Account verwijderen mislukt: ${
+        error instanceof Error ? error.message : 'onbekende fout'
+      }`;
   }
 }
+
 
 document.getElementById('showCreatePassword').addEventListener('change', event => {
   document.getElementById('createPassword').type = event.target.checked ? 'text' : 'password';
