@@ -118,7 +118,7 @@ main{max-width:1540px;margin:auto;padding:26px clamp(14px,3vw,44px) 60px}.view{d
     <div class="separator"></div>
     <h2>Account aanmaken</h2>
     <p class="hint">Maak direct een account aan met een e-mailadres (de inlognaam) en een wachtwoord. Geef deze gegevens zelf door aan de gebruiker.</p>
-    <form id="createUserForm"><div class="form-grid"><div class="field"><label for="createEmail">E-mailadres (inlognaam)</label><input id="createEmail" type="email" autocomplete="off" required></div><div class="field"><label for="createPassword">Wachtwoord (minimaal 12 tekens)</label><input id="createPassword" type="password" autocomplete="new-password" minlength="12" required></div><div class="field"><label for="createRole">Rol</label><select id="createRole"><option value="user" selected>Gebruiker</option><option value="admin">Beheerder</option></select></div></div><div class="actions"><button class="btn btn-primary" type="submit">Account aanmaken</button><label><input type="checkbox" id="showCreatePassword"> Toon wachtwoord</label><span id="createUserMessage" role="status" aria-live="polite"></span></div></form>
+    <form id="createUserForm"><div class="form-grid"><div class="field"><label for="createEmail">E-mailadres (inlognaam)</label><input id="createEmail" type="email" autocomplete="off" required></div><div class="field"><label for="createPassword">Wachtwoord (minimaal 12 tekens)</label><input id="createPassword" type="password" autocomplete="new-password" minlength="12" required></div><div class="field"><label for="createRole">Rol</label><select id="createRole"><option value="user" selected>Gebruiker</option><option value="admin">Beheerder</option></select></div><div class="field"><label for="createLibra">Is deze gebruiker van Libra?</label><select id="createLibra" required><option value="" selected disabled>Kies ja of nee</option><option value="true">Ja, gebruiker is van Libra</option><option value="false">Nee, gebruiker is niet van Libra</option></select></div></div><div class="actions"><button class="btn btn-primary" type="submit">Account aanmaken</button><label><input type="checkbox" id="showCreatePassword"> Toon wachtwoord</label><span id="createUserMessage" role="status" aria-live="polite"></span></div></form>
     <div class="separator"></div><div class="actions"><h2>Toegangsrechten (roadmap_profiles)</h2><span class="count" id="profileCount"></span><button class="btn btn-ghost" id="refreshUsersBtn" type="button">Vernieuwen</button></div>
     <p class="hint">Rechtstreeks uit de Supabase-tabel <code>roadmap_profiles</code>. Kies een andere rol om die direct in Supabase op te slaan. Je eigen rol kun je niet wijzigen.</p>
     <p class="auth-message" id="profileMessage" role="status" aria-live="polite"></p>
@@ -1211,21 +1211,36 @@ document.getElementById('createUserForm').addEventListener('submit', async event
   const email = document.getElementById('createEmail').value.trim().toLowerCase();
   const password = document.getElementById('createPassword').value;
   const role = document.getElementById('createRole').value;
+  const libra = document.getElementById('createLibra').value === 'true';
   if (password.length < 12) {
     message.textContent = 'Het wachtwoord moet minimaal 12 tekens bevatten.';
     return;
   }
   button.disabled = true;
   message.textContent = 'Account aanmaken...';
+  let accountCreated = false;
   try {
-    const { data, error } = await supabaseClient.functions.invoke('roadmap-admin', { body: { action: 'create-user', email, password, role } });
+    const { data, error } = await supabaseClient.functions.invoke('roadmap-admin', { body: { action: 'create-user', email, password, role, libra } });
     if (error || data?.error) throw new Error(await functionErrorMessage(error, data));
+    accountCreated = true;
+    const profileParams = new URLSearchParams({ email: `eq.${email}`, select: 'user_id,libra' });
+    const updatedProfiles = await spFetch(`${listUrl('roadmap_profiles')}?${profileParams}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' },
+      body: JSON.stringify({ libra })
+    });
+    if (!Array.isArray(updatedProfiles) || updatedProfiles.length !== 1 || updatedProfiles[0].libra !== libra) {
+      throw new Error('Het Libra-kenmerk kon niet worden bevestigd in het gebruikersprofiel.');
+    }
     message.textContent = `Account voor ${email} is aangemaakt. De gebruiker kan nu inloggen.`;
     event.target.reset();
     document.getElementById('createPassword').type = 'password';
     await loadProfiles();
   } catch (error) {
-    message.textContent = `Account aanmaken mislukt: ${error instanceof Error ? error.message : 'onbekende fout'}`;
+    const detail = error instanceof Error ? error.message : 'onbekende fout';
+    message.textContent = accountCreated
+      ? `Account voor ${email} is aangemaakt, maar de Libra-instelling opslaan is mislukt: ${detail} Pas dit aan bij Toegangsrechten.`
+      : `Account aanmaken mislukt: ${detail}`;
   } finally {
     button.disabled = false;
   }
