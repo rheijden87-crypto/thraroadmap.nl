@@ -93,7 +93,7 @@ main{max-width:1540px;margin:auto;padding:26px clamp(14px,3vw,44px) 60px}.view{d
       <div class="field"><label for="filterCentre">Filter op centrum</label><input id="filterCentre" placeholder="Zoek op centrum"></div>
     </div>
     <div class="actions"><button class="btn btn-ghost" id="clearFilters" type="button">Filters wissen</button><span class="count" id="wishCount"></span></div>
-    <div class="table-wrap"><table><thead><tr><th>Naam module</th><th>Doelgroep</th><th>Ingebracht door centrum</th><th>Datum toegevoegd</th><th id="wishActionsHeader" class="no-print" hidden>Actie</th><th id="wishPriorityHeader" hidden>Prioriteit</th></tr></thead><tbody id="wishRows"></tbody></table></div>
+    <div class="table-wrap"><table><thead><tr><th>Naam module</th><th>Doelgroep</th><th>Ingebracht door centrum</th><th>Datum toegevoegd</th><th id="wishActionsHeader" class="no-print" hidden>Actie</th><th id="wishPriorityHeader" hidden>Ook interesse</th></tr></thead><tbody id="wishRows"></tbody></table></div>
   </div>
 </section>
 <section id="editView" class="view" aria-labelledby="editTitle">
@@ -210,7 +210,7 @@ const SP_WISHES_LIST_TITLE = 'thra_wensen';
 const periods = [['2026','Q3'],['2026','Q4'],['2027','Q1'],['2027','Q2'],['2027','Q3'],['2027','Q4'],['2028','Q1'],['2028','Q2']];
 const developerColours = {'Libra':'#00a6ba','Heliomare':'#7456a8','De Hoogstraat':'#fa8a3b','UMCG':'#95bb20','Minddistrict':'#f8c700','THRA':'#e53935'};
 const developerOptions = ['Libra','Heliomare','De Hoogstraat','UMCG','Minddistrict','THRA'];
-const priorityDevelopers = ['De Hoogstraat','Heliomare','UMCG','Libra'];
+const priorityDevelopers = ['Libra','Heliomare','De Hoogstraat','UMCG','Minddistrict'];
 let selectedDevelopers = new Set();
 let state = {modules:[], wishes:[]};
 let usingSharePoint = false;
@@ -376,7 +376,7 @@ function renderWishes() {
   const centreFilter = document.getElementById('filterCentre').value.trim().toLowerCase();
   const wishes = state.wishes.filter(wish => wish.module.toLowerCase().includes(moduleFilter) && wish.target.toLowerCase().includes(targetFilter) && wish.centre.toLowerCase().includes(centreFilter));
   const adminActionsHidden = currentUserRole === 'admin' ? '' : 'hidden';
-  document.getElementById('wishRows').innerHTML = wishes.length ? wishes.map(wish => `<tr><td>${esc(wish.module)}</td><td>${esc(wish.target)}</td><td>${esc(wish.centre)}</td><td>${esc(wish.date)}</td><td class="no-print" ${adminActionsHidden}><button class="icon-btn" data-delete-wish="${esc(wish.id)}">Verwijderen</button> <button class="btn btn-secondary" data-move-wish="${esc(wish.id)}" type="button">Naar roadmap</button></td><td ${adminActionsHidden}><div class="wish-priorities">${priorityDevelopers.map(developer => `<label><input type="checkbox" data-priority-wish="${esc(wish.id)}" data-priority-developer="${esc(developer)}" aria-label="Prioriteit voor ${esc(developer)}" ${wish.priority.includes(developer) ? 'checked' : ''}><span>${esc(developer)}</span></label>`).join('')}</div></td></tr>`).join('') : `<tr><td colspan="${currentUserRole === 'admin' ? 6 : 4}">Geen wensen gevonden.</td></tr>`;
+  document.getElementById('wishRows').innerHTML = wishes.length ? wishes.map(wish => `<tr><td>${esc(wish.module)}</td><td>${esc(wish.target)}</td><td>${esc(wish.centre)}</td><td>${esc(wish.date)}</td><td class="no-print" ${adminActionsHidden}><button class="icon-btn" data-delete-wish="${esc(wish.id)}">Verwijderen</button> <button class="btn btn-secondary" data-move-wish="${esc(wish.id)}" type="button">Naar roadmap</button></td><td ${adminActionsHidden}><div class="wish-priorities">${priorityDevelopers.map(developer => `<label><input type="checkbox" data-priority-wish="${esc(wish.id)}" data-priority-developer="${esc(developer)}" aria-label="Interesse in module van ${esc(developer)}" ${wish.priority.includes(developer) ? 'checked' : ''}><span>${esc(developer)}</span></label>`).join('')}</div></td></tr>`).join('') : `<tr><td colspan="${currentUserRole === 'admin' ? 6 : 4}">Geen wensen gevonden.</td></tr>`;
   document.getElementById('wishCount').textContent = `${wishes.length} van ${state.wishes.length} wensen`;
   document.querySelectorAll('[data-delete-wish]').forEach(button => button.addEventListener('click', () => void deleteWish(button.dataset.deleteWish)));
   document.querySelectorAll('[data-move-wish]').forEach(button => button.addEventListener('click', () => void moveWish(button.dataset.moveWish)));
@@ -394,11 +394,11 @@ async function updateWishPriority(id, developer, checked) {
   try {
     if (!usingSharePoint || !wish.sharePointId) throw new Error('Geen Supabase-verbinding');
     await updateItem(SP_WISHES_LIST_TITLE, wish.sharePointId, { Prioriteiten: wish.priority });
-    toast('Prioriteit opgeslagen in Supabase');
+    toast('Interesse opgeslagen in Supabase');
   } catch (error) {
     wish.priority = previous;
     renderWishes();
-    toast(`Prioriteit niet opgeslagen: ${error instanceof Error ? error.message : 'onbekende fout'}`);
+    toast(`Interesse niet opgeslagen: ${error instanceof Error ? error.message : 'onbekende fout'}`);
   }
 }
 
@@ -715,7 +715,7 @@ document.getElementById('downloadCsvBtn').addEventListener('click', async event 
   try {
     const { modules, wishes } = await loadStateFromSharePoint();
     const rows = [
-      ['Type', 'ID', 'Naam module', 'Ontwikkelaar', 'Jaar', 'Kwartaal', 'Doelgroep', 'Centrum', 'Datum toegevoegd', 'Prioriteiten'],
+      ['Type', 'ID', 'Naam module', 'Ontwikkelaar', 'Jaar', 'Kwartaal', 'Doelgroep', 'Centrum', 'Datum toegevoegd', 'Interessegroepen'],
       ...modules.map(module => ['Roadmap', module.id, module.name, module.developer, module.year, module.quarter, module.target, '', '', '']),
       ...wishes.map(wish => ['Wens', wish.id, wish.module, '', '', '', wish.target, wish.centre, wish.date, wish.priority.join('; ')])
     ];
