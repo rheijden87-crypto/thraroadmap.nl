@@ -1220,7 +1220,28 @@ document.getElementById('createUserForm').addEventListener('submit', async event
   message.textContent = 'Account aanmaken...';
   let accountCreated = false;
   try {
-    const { data, error } = await supabaseClient.functions.invoke('roadmap-admin', { body: { action: 'create-user', email, password, role, libra } });
+    const { data: { session }, error: sessionError } =
+  await supabaseClient.auth.getSession();
+
+if (sessionError || !session?.access_token) {
+  throw new Error('Geen geldige inlogsessie. Log opnieuw in.');
+}
+
+const { data, error } = await supabaseClient.functions.invoke(
+  'roadmap-admin',
+  {
+    body: {
+      action: 'create-user',
+      email,
+      password,
+      role,
+      libra
+    },
+    headers: {
+      Authorization: `Bearer ${session.access_token}`
+    }
+  }
+);
     if (error || data?.error) throw new Error(await functionErrorMessage(error, data));
     accountCreated = true;
     const profileParams = new URLSearchParams({ email: `eq.${email}`, select: 'user_id,libra' });
