@@ -8,10 +8,10 @@
 <style>
 :root{--navy:#003773;--blue:#00a6ba;--orange:#fa8a3b;--green:#95bb20;--purple:#7456a8;--ink:#17324a;--muted:#647789;--bg:#f4f8fa;--panel:#fff;--line:#d7e3e9;--danger:#b42334;--shadow:0 10px 26px rgba(0,55,115,.09)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Segoe UI,Arial,sans-serif;color:var(--ink);background:var(--bg)}button,input,select{font:inherit}button{cursor:pointer}[hidden]{display:none!important}
-.auth-gate{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at top left,#d8eef2 0,transparent 42%),linear-gradient(145deg,#f4f8fa,#e7eff2)}.auth-panel{width:min(420px,100%);padding:28px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}.auth-panel h1{font-size:1.65rem;color:var(--navy);margin-bottom:8px}.auth-panel p{color:var(--muted);line-height:1.5}.auth-panel .field{margin-top:14px}.auth-panel .btn{margin-top:16px;width:100%}.auth-link{border:0;background:none;color:var(--navy);text-decoration:underline;padding:12px 0 0}.auth-message{min-height:1.4em;margin-bottom:0}.admin-users{margin-top:20px}
+.auth-gate{position:fixed;inset:0;z-index:200;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at top left,#d8eef2 0,transparent 42%),linear-gradient(145deg,#f4f8fa,#e7eff2)}.auth-panel{width:min(420px,100%);padding:28px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}.auth-panel h1{font-size:1.65rem;color:var(--navy);margin-bottom:8px}.auth-panel p{color:var(--muted);line-height:1.5}.auth-panel .field{margin-top:14px}.auth-panel .btn{margin-top:16px;width:100%}.auth-link{border:0;background:none;color:var(--navy);text-decoration:underline;padding:12px 0 0}.auth-message{min-height:1.4em;margin-bottom:0}.admin-users{margin-top:20px}
 header{background:linear-gradient(122deg,var(--navy),#075a91);color:#fff;padding:22px clamp(16px,4vw,54px);display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:14px}.mark{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--orange) 50%,var(--blue) 50%);box-shadow:inset 0 0 0 3px rgba(255,255,255,.32)}h1{font-size:clamp(1.45rem,3vw,2.2rem);margin:0}.subtitle{margin:5px 0 0;color:#dcecf5}
-nav{display:flex;gap:8px;flex-wrap:wrap}.btn{border:0;border-radius:9px;padding:10px 14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;transition:.15s}.btn:hover{filter:brightness(.97);transform:translateY(-1px)}.btn-light{background:#fff;color:var(--navy)}.btn-primary{background:var(--orange);color:#17324a}.btn-secondary{background:var(--blue);color:#fff}.btn-ghost{background:#e9f1f5;color:var(--navy)}.btn-danger{background:#fde8ea;color:var(--danger)}header nav .btn{background:linear-gradient(135deg,var(--orange) 0%,var(--blue) 100%);color:#fff}header nav .btn[aria-current="page"]{background:linear-gradient(135deg,#e53935 0%,#000 100%);color:#fff}header nav #signOutBtn{background:#ff1f1f;color:#fff}header nav .btn:focus-visible{outline:3px solid rgba(255,255,255,.85);outline-offset:2px}
+nav{display:flex;gap:8px;flex-wrap:wrap}.btn{border:0;border-radius:9px;padding:10px 14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;transition:.15s}.btn:hover{filter:brightness(.97);transform:translateY(-1px)}.btn-light{background:#fff;color:var(--navy)}.btn-primary{background:var(--orange);color:#17324a}.btn-secondary{background:var(--blue);color:#fff}.btn-ghost{background:#e9f1f5;color:var(--navy)}.btn-danger{background:#fde8ea;color:var(--danger)}header nav .btn{background:linear-gradient(135deg,var(--orange) 0%,var(--blue) 100%);color:#fff}header nav .btn[aria-current="page"]{background:linear-gradient(135deg,#e53935 0%,#000 100%);color:#fff}.authenticated header nav #signOutBtn{background:#ff1f1f;color:#fff}header nav .btn:focus-visible{outline:3px solid rgba(255,255,255,.85);outline-offset:2px}
 main{max-width:1540px;margin:auto;padding:26px clamp(14px,3vw,44px) 60px}.view{display:none}.view.active{display:block}.panel,.toolbar{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}.toolbar{padding:14px 16px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.toolbar p{margin:0;color:var(--muted)}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(150px,1fr));gap:12px;margin-bottom:18px}.stat{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:12px;padding:8px 12px}.stat:nth-child(2){border-left-color:var(--orange)}.stat:nth-child(3){border-left-color:var(--green)}.stat strong{font-size:1.45rem;line-height:1;color:var(--navy)}.stat span{color:var(--muted)}
 .roadmap-layout{display:flex;gap:16px;align-items:stretch;justify-content:space-between}.developer-filter-panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px;position:sticky;top:14px;align-self:start;flex:0 0 260px;width:260px;margin-left:auto}.developer-filter-heading{font-weight:800;color:var(--navy);cursor:pointer;list-style-position:inside}.developer-filter-details[open] .developer-filter-heading{margin-bottom:12px}.developer-filter-list{display:grid;gap:9px}.developer-filter-list label{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#f8fbfd;color:var(--ink);font-weight:700;cursor:pointer}.developer-filter-list label:hover{background:#eef8fb}.developer-filter-list input[type="checkbox"]{accent-color:var(--blue);width:16px;height:16px}.roadmap-wrap{overflow:auto;padding-bottom:8px;max-height:calc(100vh - 260px);min-height:260px;flex:1 1 auto;min-width:680px}.roadmap{display:grid;grid-template-columns:repeat(8,minmax(180px,1fr));gap:12px;min-width:1120px;align-items:start}.quarter{background:#fff;border:1px solid var(--line);border-radius:13px;overflow:hidden}.quarter-head{padding:12px 14px;color:#fff;background:var(--navy);display:flex;justify-content:space-between;align-items:center}.quarter[data-year="2027"] .quarter-head{background:#007e91}.quarter[data-year="2028"] .quarter-head{background:#668617}.quarter-head strong{font-size:1.05rem}.quarter-head span{font-size:.85rem;opacity:.85}.cards{padding:10px;display:grid;gap:9px}.card{padding:11px 12px;border:1px solid #e0e9ee;border-left:4px solid var(--orange);border-radius:9px;background:#fbfdfe;line-height:1.35}.card-title{font-weight:700;color:var(--ink);line-height:1.45}.card-owner{margin-top:6px;font-size:.84rem;color:var(--muted);line-height:1.35}.empty{color:#81919f;text-align:center;padding:24px 6px;font-style:italic}
@@ -28,7 +28,7 @@ main{max-width:1540px;margin:auto;padding:26px clamp(14px,3vw,44px) 60px}.view{d
 </style>
 </head>
 <body>
-<section id="authGate" class="auth-gate" aria-label="Accounttoegang">
+<section id="authGate" class="auth-gate" aria-label="Accounttoegang" hidden>
   <form id="loginForm" class="auth-panel">
     <h1>Roadmap inloggen</h1>
     <p>Log in met het account dat je per e-mail hebt ontvangen.</p>
@@ -49,16 +49,16 @@ main{max-width:1540px;margin:auto;padding:26px clamp(14px,3vw,44px) 60px}.view{d
     <p class="auth-message" id="passwordMessage" role="status" aria-live="polite"></p>
   </form>
 </section>
-<div id="appShell" hidden>
+<div id="appShell">
 <header>
   <div class="brand"><div class="mark" aria-hidden="true"></div><div><h1>Ontwikkelingsroadmap modules</h1><p class="subtitle">Planning per jaar en kwartaal</p></div></div>
   <nav aria-label="Hoofdnavigatie">
     <button class="btn btn-light" data-view="roadmap" aria-current="page">Roadmap</button>
     <button class="btn btn-primary" data-view="wishes">Backlog</button>
     <button class="btn btn-secondary" data-view="edit" hidden>Roadmap aanpassen</button>
-    <button class="btn btn-secondary" data-view="libra" id="libraNavBtn" hidden>Libra-wensen</button>
+    <button class="btn btn-secondary" data-view="libra" id="libraNavBtn">Libra-wensen</button>
     <button class="btn btn-light" data-view="admin" hidden>Gebruikers</button>
-    <button class="btn btn-ghost" id="signOutBtn" type="button">Uitloggen</button>
+    <button class="btn btn-ghost" id="signOutBtn" type="button">Inloggen</button>
   </nav>
 </header>
 <main>
@@ -79,12 +79,13 @@ main{max-width:1540px;margin:auto;padding:26px clamp(14px,3vw,44px) 60px}.view{d
 <section id="wishesView" class="view" aria-labelledby="wishesTitle">
   <div class="toolbar"><div><strong id="wishesTitle">Wensen voor nieuwe modules</strong><p>Voeg een wens toe en filter de gezamenlijke lijst.</p></div><button class="btn btn-light" data-view="roadmap">Terug naar roadmap</button></div>
   <div class="panel">
-    <h2>Nieuwe wens toevoegen</h2><p class="hint">Alle drie de velden zijn verplicht.</p>
+    <div id="wishFormSection" hidden><h2>Nieuwe wens toevoegen</h2><p class="hint">Alle drie de velden zijn verplicht.</p>
     <form id="wishForm"><div class="form-grid">
       <div class="field"><label for="wishModule">Naam module</label><input id="wishModule" required maxlength="120" placeholder="Bijv. Omgaan met vermoeidheid"></div>
       <div class="field"><label for="wishTarget">Doelgroep</label><input id="wishTarget" required maxlength="100" placeholder="Bijv. volwassenen met NAH"></div>
       <div class="field"><label for="wishCentre">Ingebracht door centrum</label><input id="wishCentre" required maxlength="100" list="centres" placeholder="Bijv. Libra"><datalist id="centres"><option value="Heliomare"><option value="Libra"><option value="De Hoogstraat"><option value="UMCG"><option value="Minddistrict"><option value="THRA"></datalist></div>
-    </div><div class="actions"><button class="btn btn-primary" type="submit">Wens toevoegen</button></div></form>
+    </div><div class="actions"><button class="btn btn-primary" type="submit">Wens toevoegen</button></div></form></div>
+    <p class="hint" id="wishLoginHint">Log in om een wens toe te voegen.</p>
     <div class="separator"></div>
     <h2>Backlog Overzicht</h2>
     <div class="filters" aria-label="Filters">
@@ -129,10 +130,10 @@ main{max-width:1540px;margin:auto;padding:26px clamp(14px,3vw,44px) 60px}.view{d
   </div>
 </section>
 <section id="libraView" class="view" aria-labelledby="libraTitle">
-  <div class="toolbar"><div><strong id="libraTitle">Wensen van Libra</strong><p>Alleen zichtbaar voor Libra-gebruikers. Noteer een wens voor een module en geef aan welke expertgroepen mogelijk ook interesse hebben.</p></div><button class="btn btn-light" data-view="roadmap">Terug naar roadmap</button></div>
+  <div class="toolbar"><div><strong id="libraTitle">Wensen van Libra</strong><p>Iedereen kan deze wensen bekijken. Alleen ingelogde gebruikers met het Libra-kenmerk kunnen wensen aanpassen.</p></div><button class="btn btn-light" data-view="roadmap">Terug naar roadmap</button></div>
   <div class="panel">
     <h2>Nieuwe Libra-wens toevoegen</h2><p class="hint">Module, doelgroep en aanvrager zijn verplicht.</p>
-    <form id="libraWishForm">
+    <form id="libraWishForm" hidden>
       <div class="form-grid">
         <div class="field"><label for="libraModule">Wens voor module</label><input id="libraModule" required maxlength="140" placeholder="Bijv. Omgaan met vermoeidheid"></div>
         <div class="field"><label for="libraTarget">Doelgroep</label><input id="libraTarget" required maxlength="100" placeholder="Bijv. volwassenen met NAH"></div>
@@ -141,9 +142,10 @@ main{max-width:1540px;margin:auto;padding:26px clamp(14px,3vw,44px) 60px}.view{d
       <fieldset class="expert-fieldset"><legend>Expertgroepen die eventueel ook interesse hebben</legend><div class="expert-grid" id="libraExpertList"></div></fieldset>
       <div class="actions"><button class="btn btn-primary" type="submit">Wens opslaan</button><span class="count" id="libraWishCount"></span></div>
     </form>
+    <p class="hint" id="libraEditAccessHint">Log in met een account met het Libra-kenmerk om wensen aan te passen.</p>
     <div class="separator"></div>
     <h2>Overzicht Libra-wensen</h2>
-    <div class="table-wrap"><table><thead><tr><th>Wens voor module</th><th>Doelgroep</th><th>Aangevraagd door</th><th>Datum</th><th>Interesse expertgroepen</th><th>Aantal expertgroepen</th><th class="no-print">Actie</th></tr></thead><tbody id="libraWishRows"></tbody></table></div>
+    <div class="table-wrap"><table><thead><tr><th>Wens voor module</th><th>Doelgroep</th><th>Aangevraagd door</th><th>Datum</th><th>Interesse expertgroepen</th><th>Aantal expertgroepen</th><th id="libraActionsHeader" class="no-print" hidden>Actie</th></tr></thead><tbody id="libraWishRows"></tbody></table></div>
   </div>
 </section>
 </main>
@@ -236,13 +238,19 @@ function listUrl(table) {
 
 async function spFetch(url, options = {}) {
   const { data: { session } } = await supabaseClient.auth.getSession();
-  if (!session) throw new Error('Log eerst in om roadmapgegevens te gebruiken.');
+  const method = (options.method || 'GET').toUpperCase();
+  if (!session && !['GET', 'HEAD'].includes(method)) {
+    throw new Error('Log eerst in om wijzigingen aan te brengen.');
+  }
+  if (url.startsWith(listUrl('libra_wensen')) && !['GET', 'HEAD'].includes(method) && !canEditLibraWishes()) {
+    throw new Error('Alleen ingelogde Libra-gebruikers kunnen Libra-wensen aanpassen.');
+  }
   const response = await fetch(url, {
     cache: 'no-store',
     ...options,
     headers: {
       apikey: SUPABASE_PUBLISHABLE_KEY,
-      Authorization: `Bearer ${session.access_token}`,
+      Authorization: `Bearer ${session?.access_token || SUPABASE_PUBLISHABLE_KEY}`,
       Accept: 'application/json',
       ...(options.headers || {})
     }
@@ -333,7 +341,7 @@ function setStorageStatus(ok, message) {
     connectionNotice.textContent = ok ? '' : `Supabase niet bereikbaar: ${message || 'onbekende fout'}`;
   }
   if (notice) notice.innerHTML = ok
-    ? '<strong>Opslag:</strong> verbonden met Supabase. Ingelogde gebruikers kunnen de roadmap bekijken.'
+    ? '<strong>Opslag:</strong> verbonden met Supabase. Iedereen kan de roadmap bekijken; ingelogde gebruikers kunnen wijzigingen aanbrengen.'
     : `<strong>Verbindingsfout:</strong> ${esc(message || 'Supabase is niet bereikbaar.')}`;
 }
 
@@ -367,7 +375,11 @@ function renderRoadmapCard(module) {
   const target = module.target.trim() || 'Niet ingevuld';
   const developer = module.developer || 'Niet ingevuld';
   const details = `Doelgroep: ${target}; Ontwikkeld door: ${developer}`;
-  return `<article class="card roadmap-card" role="button" tabindex="0" data-module-id="${esc(module.id)}" aria-label="Module ${esc(module.name)} aanpassen. ${esc(details)}" title="Doelgroep: ${esc(target)}&#10;Ontwikkeld door: ${esc(developer)}" style="border-left-color:${developerColours[module.developer] || '#647789'}"><div class="card-title">${esc(module.name)}</div></article>`;
+  const canEdit = Boolean(activeUserId);
+  const interaction = canEdit
+    ? `roadmap-card" role="button" tabindex="0" data-module-id="${esc(module.id)}" aria-label="Module ${esc(module.name)} aanpassen. ${esc(details)}`
+    : '';
+  return `<article class="card ${interaction}" title="Doelgroep: ${esc(target)}&#10;Ontwikkeld door: ${esc(developer)}" style="border-left-color:${developerColours[module.developer] || '#647789'}"><div class="card-title">${esc(module.name)}</div></article>`;
 }
 
 function renderWishes() {
@@ -417,7 +429,6 @@ function renderAll() {
 
 function showView(name) {
   if (['edit', 'admin'].includes(name) && currentUserRole !== 'admin') name = 'roadmap';
-  if (name === 'libra' && !currentUserIsLibra) name = 'roadmap';
   document.querySelectorAll('.view').forEach(view => view.classList.toggle('active', view.id === `${name}View`));
   document.querySelectorAll('header nav [data-view]').forEach(button => {
     if (button.dataset.view === name) button.setAttribute('aria-current', 'page');
@@ -456,6 +467,7 @@ function closeScheduleEditor() {
 }
 
 function openScheduleEditor(id) {
+  if (!activeUserId) return;
   const module = state.modules.find(item => item.id === id);
   if (!module) return;
   editingScheduleModuleId = id;
@@ -776,10 +788,38 @@ window.addEventListener('pageshow', async event => {
 
 function setAuthMode(mode) {
   document.getElementById('authGate').hidden = false;
-  document.getElementById('appShell').hidden = true;
-  document.body.classList.remove('authenticated');
   document.getElementById('loginForm').hidden = mode !== 'login';
   document.getElementById('passwordSetupForm').hidden = mode !== 'password';
+}
+
+function updateAuthControls() {
+  const signedIn = Boolean(activeUserId);
+  const button = document.getElementById('signOutBtn');
+  button.textContent = signedIn ? 'Uitloggen' : 'Inloggen';
+  document.body.classList.toggle('authenticated', signedIn);
+  document.getElementById('wishFormSection').hidden = !signedIn;
+  document.getElementById('wishLoginHint').hidden = signedIn;
+  document.getElementById('libraNavBtn').hidden = false;
+  document.getElementById('libraWishForm').hidden = !canEditLibraWishes();
+  document.getElementById('libraEditAccessHint').hidden = canEditLibraWishes();
+  document.getElementById('libraEditAccessHint').textContent = signedIn
+    ? 'Je account heeft geen Libra-kenmerk; Libra-wensen zijn alleen-lezen.'
+    : 'Log in met een account met het Libra-kenmerk om wensen aan te passen.';
+  document.getElementById('libraActionsHeader').hidden = !canEditLibraWishes();
+  renderRoadmap();
+  renderLibraWishes();
+}
+
+function canEditLibraWishes() {
+  return Boolean(activeUserId && currentUserIsLibra);
+}
+
+function requireLibraEditor() {
+  if (canEditLibraWishes()) return true;
+  toast(activeUserId
+    ? 'Alleen Libra-gebruikers kunnen wensen aanpassen.'
+    : 'Log in met een account met het Libra-kenmerk om wensen aan te passen.');
+  return false;
 }
 
 const ALLOWED_ROLES = ['admin', 'user'];
@@ -793,7 +833,13 @@ async function denyAccess(message) {
   currentUserRole = 'user';
   currentUserIsLibra = false;
   libraWishes = [];
-  state = { modules: [], wishes: [] };
+  updateAuthControls();
+  document.querySelector('[data-view="edit"]').hidden = true;
+  document.querySelector('[data-view="admin"]').hidden = true;
+  document.getElementById('libraNavBtn').hidden = false;
+  document.getElementById('wishActionsHeader').hidden = true;
+  document.getElementById('wishPriorityHeader').hidden = true;
+  renderWishes();
   try { await supabaseClient.auth.signOut(); } catch (_) { /* sessie lokaal wissen is voldoende */ }
   cleanAuthUrl();
   setAuthMode('login');
@@ -853,10 +899,19 @@ async function handleSession(session, eventName = '') {
     currentUserRole = 'user';
     currentUserIsLibra = false;
     libraWishes = [];
-    state = { modules: [], wishes: [] };
+    updateAuthControls();
+    document.querySelector('[data-view="edit"]').hidden = true;
+    document.querySelector('[data-view="admin"]').hidden = true;
+    document.getElementById('libraNavBtn').hidden = false;
+    document.getElementById('wishActionsHeader').hidden = true;
+    document.getElementById('wishPriorityHeader').hidden = true;
+    renderWishes();
     if (passwordSetupMode) return; // we zitten midden in het instellen van een wachtwoord
-    setAuthMode('login');
+    if (document.getElementById('libraView').classList.contains('active')) {
+      void loadLibraWishes();
+    }
     if (authCallbackPending && !authTokenHash) {
+      setAuthMode('login');
       document.getElementById('authMessage').textContent = 'Deze link is ongeldig of verlopen. Vraag een nieuwe uitnodiging of resetmail aan.';
     }
     return;
@@ -887,15 +942,14 @@ async function handleSession(session, eventName = '') {
   currentUserRole = access.role;
   currentUserIsLibra = access.libra === true;
   activeUserId = session.user.id;
+  updateAuthControls();
   document.querySelector('[data-view="edit"]').hidden = currentUserRole !== 'admin';
   document.querySelector('[data-view="admin"]').hidden = currentUserRole !== 'admin';
-  document.getElementById('libraNavBtn').hidden = !currentUserIsLibra;
+  document.getElementById('libraNavBtn').hidden = false;
   document.getElementById('wishActionsHeader').hidden = currentUserRole !== 'admin';
   document.getElementById('wishPriorityHeader').hidden = currentUserRole !== 'admin';
   document.getElementById('authMessage').textContent = '';
   document.getElementById('authGate').hidden = true;
-  document.getElementById('appShell').hidden = false;
-  document.body.classList.add('authenticated');
   if (eventName === 'SIGNED_IN') {
     cleanAuthUrl();
     showView('roadmap'); // startpagina van het dashboard
@@ -994,7 +1048,19 @@ document.getElementById('passwordSetupForm').addEventListener('submit', async ev
   }
 });
 
-document.getElementById('signOutBtn').addEventListener('click', () => void supabaseClient.auth.signOut());
+document.getElementById('signOutBtn').addEventListener('click', async () => {
+  if (!activeUserId) {
+    setAuthMode('login');
+    document.getElementById('loginEmail').focus();
+    return;
+  }
+  try {
+    const { error } = await supabaseClient.auth.signOut();
+    if (error) throw error;
+  } catch (error) {
+    toast(`Uitloggen mislukt: ${error instanceof Error ? error.message : 'onbekende fout'}`);
+  }
+});
 
 const EXPERT_GROUPS = ['0-4 jaar','ALK','Amputatie','Arbeid','Chronische pijn','CP','DCD','EMB','Hart-long','NAH','NAH kind','NMA','NMA kind','Oncologie','Trauma','VIN'];
 const LIBRA_TABLE = 'libra_wensen';
@@ -1003,6 +1069,7 @@ document.getElementById('libraExpertList').innerHTML = EXPERT_GROUPS
   .map((group, i) => `<label for="libraExpert${i}"><input type="checkbox" id="libraExpert${i}" name="libraExpert" value="${esc(group)}"> ${esc(group)}</label>`).join('');
 
 function renderLibraWishes(openWishId = null) {
+  const canEdit = canEditLibraWishes();
   const rows = document.getElementById('libraWishRows');
   const formatDate = value => value && !Number.isNaN(new Date(value).getTime()) ? new Date(value).toLocaleDateString('nl-NL') : '';
   rows.innerHTML = libraWishes.length ? libraWishes.map(item => {
@@ -1013,8 +1080,14 @@ function renderLibraWishes(openWishId = null) {
     const groupSummary = groups.length
       ? `${visibleGroups}${groups.length > 3 ? ',...' : ''}`
       : 'Geen expertgroepen';
-    return `<tr><td>${esc(item.module)}</td><td>${esc(item.doelgroep)}</td><td>${esc(item.aangevraagd_door)}</td><td>${esc(formatDate(item.created_at))}</td><td><details class="expert-dropdown" data-libra-dropdown="${esc(item.id)}"><summary>${groupSummary}</summary><div class="expert-dropdown-menu">${groupOptions.map(group => `<label title="${group === submitterGroup ? 'De eerste opgeslagen expertgroep kan niet worden verwijderd' : ''}"><input type="checkbox" data-libra-expert-wish="${esc(item.id)}" value="${esc(group)}" ${groups.includes(group) ? 'checked' : ''} ${group === submitterGroup ? 'disabled' : ''}>${esc(group)}${group === submitterGroup ? ' (indiener)' : ''}</label>`).join('')}</div></details></td><td>${groups.length}</td><td class="no-print"><button class="btn btn-secondary" type="button" data-move-libra="${esc(item.id)}">Naar backlog</button> <button class="icon-btn" type="button" data-delete-libra="${esc(item.id)}">Verwijderen</button></td></tr>`;
-  }).join('') : '<tr><td colspan="7">Nog geen Libra-wensen.</td></tr>';
+    const groupsContent = canEdit
+      ? `<details class="expert-dropdown" data-libra-dropdown="${esc(item.id)}"><summary>${groupSummary}</summary><div class="expert-dropdown-menu">${groupOptions.map(group => `<label title="${group === submitterGroup ? 'De eerste opgeslagen expertgroep kan niet worden verwijderd' : ''}"><input type="checkbox" data-libra-expert-wish="${esc(item.id)}" value="${esc(group)}" ${groups.includes(group) ? 'checked' : ''} ${group === submitterGroup ? 'disabled' : ''}>${esc(group)}${group === submitterGroup ? ' (indiener)' : ''}</label>`).join('')}</div></details>`
+      : esc(groups.length ? groups.join(', ') : 'Geen expertgroepen');
+    const actions = canEdit
+      ? `<td class="no-print"><button class="btn btn-secondary" type="button" data-move-libra="${esc(item.id)}">Naar backlog</button> <button class="icon-btn" type="button" data-delete-libra="${esc(item.id)}">Verwijderen</button></td>`
+      : '';
+    return `<tr><td>${esc(item.module)}</td><td>${esc(item.doelgroep)}</td><td>${esc(item.aangevraagd_door)}</td><td>${esc(formatDate(item.created_at))}</td><td>${groupsContent}</td><td>${groups.length}</td>${actions}</tr>`;
+  }).join('') : `<tr><td colspan="${canEdit ? 7 : 6}">Nog geen Libra-wensen.</td></tr>`;
   document.getElementById('libraWishCount').textContent = `${libraWishes.length} wens${libraWishes.length === 1 ? '' : 'en'}`;
   rows.querySelectorAll('[data-libra-expert-wish]').forEach(input => input.addEventListener('change', () => {
     void updateLibraWishExpertGroup(input.dataset.libraExpertWish, input.value, input.checked);
@@ -1026,6 +1099,7 @@ function renderLibraWishes(openWishId = null) {
 }
 
 async function updateLibraWishExpertGroup(id, group, checked) {
+  if (!requireLibraEditor()) return;
   const item = libraWishes.find(entry => String(entry.id) === String(id));
   if (!item) return;
   const previous = Array.isArray(item.expertgroepen) ? [...item.expertgroepen] : [];
@@ -1051,21 +1125,20 @@ async function updateLibraWishExpertGroup(id, group, checked) {
 }
 
 async function loadLibraWishes() {
-  if (!currentUserIsLibra) return;
   const rows = document.getElementById('libraWishRows');
-  rows.innerHTML = '<tr><td colspan="6">Laden...</td></tr>';
+  rows.innerHTML = `<tr><td colspan="${canEditLibraWishes() ? 7 : 6}">Laden...</td></tr>`;
   try {
     const params = new URLSearchParams({ select: 'id,created_at,module,doelgroep,aangevraagd_door,expertgroepen', order: 'created_at.desc', limit: '1000' });
     libraWishes = await spFetch(`${listUrl(LIBRA_TABLE)}?${params}`);
     renderLibraWishes();
   } catch (error) {
-    rows.innerHTML = `<tr><td colspan="6">Libra-wensen konden niet worden geladen: ${esc(error instanceof Error ? error.message : 'onbekende fout')}</td></tr>`;
+    rows.innerHTML = `<tr><td colspan="${canEditLibraWishes() ? 7 : 6}">Libra-wensen konden niet worden geladen: ${esc(error instanceof Error ? error.message : 'onbekende fout')}</td></tr>`;
   }
 }
 
 document.getElementById('libraWishForm').addEventListener('submit', async event => {
   event.preventDefault();
-  if (!currentUserIsLibra) return toast('Alleen Libra-gebruikers kunnen hier wensen toevoegen.');
+  if (!requireLibraEditor()) return;
   const button = event.submitter || event.target.querySelector('button[type="submit"]');
   const payload = {
     module: document.getElementById('libraModule').value.trim(),
@@ -1088,9 +1161,11 @@ document.getElementById('libraWishForm').addEventListener('submit', async event 
 
 document.getElementById('libraWishRows').addEventListener('click', async event => {
   const moveButton = event.target.closest('[data-move-libra]');
+  const deleteButton = event.target.closest('[data-delete-libra]');
+  if (!moveButton && !deleteButton) return;
+  if (!requireLibraEditor()) return;
   if (moveButton) return void moveLibraWishToBacklog(moveButton);
-  const button = event.target.closest('[data-delete-libra]');
-  if (!button) return;
+  const button = deleteButton;
   const item = libraWishes.find(entry => String(entry.id) === button.dataset.deleteLibra);
   if (!item || !confirm(`Libra-wens "${item.module}" verwijderen?`)) return;
   button.disabled = true;
@@ -1105,6 +1180,7 @@ document.getElementById('libraWishRows').addEventListener('click', async event =
 });
 
 async function moveLibraWishToBacklog(button) {
+  if (!requireLibraEditor()) return;
   const item = libraWishes.find(entry => String(entry.id) === button.dataset.moveLibra);
   if (!item) return;
   if (!confirm(`"${item.module}" overzetten naar de backlog?\n\nDe wens verdwijnt van deze Libra-pagina. De backlog bewaart alleen module, doelgroep en centrum (Libra); aanvrager en expertgroepen worden daar niet opgeslagen.`)) return;
@@ -1397,6 +1473,9 @@ supabaseClient.auth.onAuthStateChange((eventName, session) => {
     });
   }, 0);
 });
+
+updateAuthControls();
+void init();
 
 if (authTokenHash) {
   supabaseClient.auth.verifyOtp({ token_hash: authTokenHash, type: authCallbackType || 'invite' }).then(({ error }) => {
